@@ -5,11 +5,13 @@
   "files": [
     "core_bg.wasm",
     "core.js",
+    "core_bg.js",
     "core.d.ts"
   ],
   "main": "core.js",
   "types": "core.d.ts",
   "sideEffects": [
+    "./core.js",
     "./snippets/*"
   ]
 }

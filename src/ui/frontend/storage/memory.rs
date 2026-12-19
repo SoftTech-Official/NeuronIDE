@@ -1,8 +1,8 @@
 
 use wasm_bindgen::prelude::*;
-use std::{collections::{HashMap, HashSet}, hash::Hash};
+use std::collections::{HashMap, HashSet};
 pub mod saving;
-use saving::{EditorSave, Operation, ExplorerSave, ExplorerOperation};
+use crate::saving::{EditorSave, Operation};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FileType {
@@ -73,7 +73,7 @@ impl FileStorage {
         }
     }
 
-    pub fn add_element(&mut self, name: String, kind: u8, parent: Option<u32>, path: Option<String>) -> Result<u32, JsValue> {
+    pub fn add_element(&mut self, name: String, kind: u8, parent: Option<u32>, id: u32, path: Option<String>) -> Result<u32, JsValue> {
         let parent_index = match parent {
             Some(parent_id) => { 
                 Some(*self.id_to_index.get(&parent_id).ok_or_else(|| 
@@ -81,9 +81,6 @@ impl FileStorage {
                 }
             None => None,
         };
-
-        let id = self.next_id;
-        self.next_id += 1;
 
         let index = self.ids.len();
         let kind = match kind {
@@ -157,9 +154,22 @@ impl FileStorage {
         }
     }
 
-    pub fn insert_modified(&mut self, file_id: u32, offset: usize, inserted_text: String, deleted_text: String,) {
+    pub fn insert_modified(&mut self, file_id: u32, offset: usize, inserted_text: String, deleted_text: String) {
         if let Some(save) = self.saves.get_mut(&file_id) {
             save.insert_modified(offset, inserted_text, deleted_text);
+        }
+    }
+
+    pub fn is_saved(&self, file_id: u32) -> bool {
+        match self.saves.get(&file_id) {
+            Some(save) => save.is_saved(),
+            None => false,
+        }
+    }
+
+    pub fn set_saved(&mut self, file_id: u32) {
+        if let Some(save) = self.saves.get_mut(&file_id) {
+            save.set_saved();
         }
     }
 

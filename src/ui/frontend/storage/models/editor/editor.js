@@ -216,13 +216,14 @@ export class Editor {
         }
     }
     /**
+     * @param {number} id
      * @returns {string}
      */
-    get_text() {
+    get_text(id) {
         let deferred2_0;
         let deferred2_1;
         try {
-            const ret = wasm.editor_get_text(this.__wbg_ptr);
+            const ret = wasm.editor_get_text(this.__wbg_ptr, id);
             var ptr1 = ret[0];
             var len1 = ret[1];
             if (ret[3]) {
@@ -325,12 +326,13 @@ export class Editor {
         }
     }
     /**
+     * @param {number} id
      * @param {string} text
      */
-    set_text(text) {
+    set_text(id, text) {
         const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.editor_set_text(this.__wbg_ptr, ptr0, len0);
+        const ret = wasm.editor_set_text(this.__wbg_ptr, id, ptr0, len0);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }

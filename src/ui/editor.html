@@ -1,0 +1,224 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>NeuronIDE - main.py</title>
+    <link rel="stylesheet" href="./css/index.css">
+    <link rel="stylesheet" href="./css/syntax.css">
+    <link rel="stylesheet" href="./css/ids.css">
+    <link rel="stylesheet" href="./css/packages/editor.css">
+    <link rel="stylesheet" href="./css/packages/information.css">
+    <link rel="stylesheet" href="./css/packages/window.css">
+    <link rel="stylesheet" href="./css/packages/notification.css">
+    <link rel="stylesheet" href="./css/packages/error.css">
+    <link rel="stylesheet" href="./css/packages/message.css">
+    <link rel="stylesheet" href="./css/packages/options.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&display=swap" rel="stylesheet"/>
+  </head>
+  <body>
+
+    <div class="title_bar">
+      <div class="title_icon"><img src="./icons/logo.png"></div>
+        <div class="title_text">
+            NeuronIDE <span class="dot">•</span><span class="purple" id="file-path">No file</span>
+        </div>
+
+      <div class="title_controls">
+        <button class="window_buttons close" id="close" title="Close"></button>
+        <button class="window_buttons minimize" id="minimize" title="Minimize"></button>
+        <button class="window_buttons maximize" id="maximize" title="Maximize"></button>
+      </div>
+    </div>
+    <div class="app">
+      <div class="panel_base option_frame">
+        <div class="option_top">
+          <div class="selected_option">
+            <img src="./icons/edit.svg" class="selected_option no_drag">
+          </div>
+          <img class="no_drag allow_click" src="./icons/usage.svg">
+          <img class="no_drag allow_click" src="./icons/tools.svg">
+          <img class="no_drag allow_click" src="./icons/users.svg">
+          <img class="no_drag allow_click" src="./icons/ex.svg">
+        </div>
+
+        <div class="option_bottom">
+          <img class="no_drag allow_click selected_option" src="./icons/terminal.svg">
+          <img class="no_drag allow_click" src="./icons/localhosts.svg">
+          <img class="no_drag allow_click" src="./icons/search_folder.svg">
+          <img class="no_drag allow_click" src="./icons/dots.svg">
+        </div>
+      </div>
+
+      <div class="panel_base explorer_frame" id="main_explorer">
+            <div class="type_options">
+                <div class="buttons no_drag selected_button">Explorer</div>
+                <div class="buttons no_drag">WorkSpaces</div>
+            </div>
+
+            <div class="explorer_scroll" id="scroll_frame">
+                <div id="tree" class="tree"></div>
+            </div>
+        </div>
+
+      <div class="panel_base flex_center top_options" id="top_options">
+        <div class="option_part">
+            <div class="menu_button" id="menu">
+                <img src="./icons/menu.svg" class="no_drag">
+            </div>
+
+            <div class="project_selection allow_click_only">
+                <img src="./icons/logo.png" class="right-icon no_drag"> 
+                <span class="project_called project no_drag">NeuronIDE - Default Window</span>
+                <img src="./icons/down.svg" class="left-icon no_drag">
+            </div>
+        </div>
+  
+        <div class="screen_type allow_click_only">
+          <img src="./icons/screens/phone.svg" class="right-icon no_drag"> 
+          <span class="project no_drag">Iphone 17</span>
+          <img src="./icons/down.svg" class="left-icon no_drag">
+        </div>
+  
+        <div class="flex_center project_selection allow_click_only">
+          <img src="./icons/project.svg" class="right-icon no_drag"> 
+          <span class="project no_drag">Example</span>
+          <img src="./icons/down.svg" class="left-icon no_drag">
+        </div>
+  
+        <div class="commands allow_click_only"> 
+          <img src="./icons/start.svg" class="no_drag">
+          <img src="./icons/top_bug.svg" class="no_drag">
+        </div>
+        
+        <div class="user">
+          <div class="profile_photo no_drag allow_click_only"><img src="./icons/settings/user.png"></div>
+          <div class="username allow_click_only">
+            <span class="no_drag">Test User</span>
+            <img src="./icons/settings/pen.svg" class="no_drag allow_click">
+            <img src="./icons/settings/new_account.svg" class="no_drag allow_click">
+            <img src="./icons/settings/settings.svg" class="no_drag allow_click">
+            <img src="./icons/dots.svg" class="no_drag allow_click">
+          </div>
+        </div>
+      </div>
+  
+      <div class="bottom_options">
+      <div class="info">
+        <img src="icons/error.svg" class="no_drag">
+        <span class="no_drag">0</span>
+
+        <img src="./icons/warning.svg" class="no_drag">
+        <span class="no_drag">0</span>
+
+        <div class="separator"></div>
+
+        <span class="breadcrumb no_drag">
+          Test > example > functionalites >
+
+          <span class="path-item" class="no_drag">
+            <img src="./icons/path/class.svg">
+            Example_Class
+          </span>
+
+          <span class="breadcrumb-separator" class="no_drag">></span>
+
+          <span class="path-item" class="no_drag">
+            <img src="./icons/path/function.svg" class="no_drag">
+            TestFunction
+          </span>
+        </span>
+      </div>
+
+        <div class="info_others">
+            <span class="no_drag" id="line-ending">LF</span>
+            <span class="no_drag" id="encoding">UTF-8</span>
+            <span class="no_drag" id="language">TypeScript</span>
+            <img class="no_drag" id="language-icon" src="./icons/languages/ts.svg">
+            <div class="no_drag" class="separator"></div>
+
+            <span class="no_drag">Ln <span id="line">1</span>, Col <span id="column" class="no_drag">0</span></span>
+        </div>
+      </div>
+
+      <div class="panel_base code_editor">
+            <div class="panel_base notification_popup closing" id="notification_popup">
+                <div class="notification_header no_drag">
+                    <img src="./icons/settings/notification.svg">
+                    <div class="text">Notifications</div>
+                    <div class="icons">
+                        <img class="no_drag allow_click" src="./icons/delete.svg" id="delete">
+                        <img class="no_drag allow_click" src="./icons/settings/settings.svg" id="settings">
+                        <img class="no_drag allow_click" src="./icons/right_arrow.svg" id="close">
+                    </div>
+                </div>
+
+                <div class="outside_notification" id="outside_notification">
+                    <div class="notification_content" style="overflow: hidden; background: transparent;" id="outside_notification_container"></div>
+                </div>
+
+                <div class="information_popup closing" id="information_popup">
+                    <span class="title">About NeuronIDE - v0.1.3</span>
+                    <img class="icon no_drag" src="./icons/logo.png">
+                    <span class="name">NeuronIDE Alpha v0.1.3 ( Developer Edition )</span>
+                    <span class="disc">
+                        Developer build 0.1.3v (Alpha). Built on December 11, 2026.
+                        <br>
+                        <span id="info-runtime">Runtime: Loading informations...</span>
+                        <br>
+                        Liences & CopyRight: MIT licences.
+                        <br>
+                        <span id="info-window-id">ID: Loading Informations...</span>
+                    </span>
+                    <div class="buttons">
+                        <div class="btn" id="copy-close">Copy & Close</div>
+                        <div class="alt" id="close">Close</div>
+                    </div>
+                </div>
+
+                <div class="notification_options no_drag" id="notification_options">
+                    <div class="btn selected_button" id="warning_button">
+                        <img src="./icons/warning.svg">
+                        <span>Warnings</span>
+                        <span class="notification_counter" id="warning_counter"></span>
+                    </div>
+                    <div class="btn" id="error_button">
+                        <img src="./icons/error.svg">
+                        <span>Error</span>
+                        <span class="notification_counter" id="error_counter"></span>
+                    </div>
+                    <div class="btn" id="info_button">
+                        <img src="./icons/info.svg">
+                        <span>Infos</span>
+                        <span class="notification_counter" id="info_counter"></span>
+                    </div>
+                </div>
+                <div class="notification_content" id="notification_container"></div>
+            </div>
+        </div>
+
+        
+            <div class="multi-windows" id="editor" tabindex="0">
+    </div>
+    
+      <div class="panel_base tools_frame" id="tools_frame">
+        <div class="option_top">
+          <img class="no_drag allow_click" src="./icons/screens/gui.svg">
+          <img class="no_drag allow_click" src="./icons/layout.svg">
+          <img class="no_drag allow_click" src="./icons/message.svg">
+        </div>
+        <div class="option_bottom">
+            <div class="notification_wrapper">
+                <img class="no_drag allow_click notification_counter" src="./icons/settings/notification.svg" id="notification_tool">
+                <span class="notification_number no_drag" id="notification_tool_counter">3</span>
+            </div>
+          <img class="no_drag allow_click" src="./icons/info.svg">
+        </div>
+      </div>
+      <script type="module" src="./frontend/main.ts"></script>
+      </div>
+      <div class="ide_error_message"></div>
+  </body>
+</html>

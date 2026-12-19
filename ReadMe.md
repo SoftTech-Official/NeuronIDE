@@ -90,14 +90,15 @@ cargo tauri build # To build the release mode
 
 
 1. **Frontend & Backend Separation** Keep the frontend only for managing any UI related. And the backend for file operations. Make sure to use optimized code and do not rely on the DOM.
-2. ** Preferred Languages** Use TypeScript/Rust mainly. JS is not preferred.
+2. **Preferred Languages** Use TypeScript/Rust mainly. JS is not preferred.
 3. **Performance & Memory Management** Keep the performance-critical operations in Rust where appropriate. Same with storing in memory for many elements using something like HashMap/HashSets/Arrays.
 4. **Multithreading** Avoid blocking the main thread for the UI. Always keep it on OS multithreading.
 5. **Testing & Contributions** Test changes and submit a request for contribution.
+6. **UI Compatibility** Ensure UI changes work across different screen sizes and display scaling settings. in case of changing anything UI related.
 
+> **Info:** All submitted code will be reviewed/Test. It may takes time before accepting your request. Using AI is not allowed for coding.
 
 6. **UI Compatibility** Ensure UI changes work across different screen sizes and display scaling settings. In case of changing anything UI related.
-
 
 > **Info:** All submitted code will be reviewed/Test. It may take time before accepting your request. Using AI is not allowed for coding.
 
@@ -120,4 +121,4 @@ NeuronIDE uses MIT licences, which allow you to copy/use or modify the code with
 
 > Happy coding! And Good luck on your journey!
 
-|| Version: 0.1.2v Release date: 12/7/2026
+|| Version: 0.1.3-snapshot Release date: 12/19/2026

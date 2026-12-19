@@ -38,7 +38,7 @@
 }
 
 .syntax-type {
-  color: #23914d;
+  color: #37c26c;
   font-weight: var(--text-syntax-weight);
 }
 
@@ -60,4 +60,8 @@
 .syntax-comment {
   color: #565f89;
   font-weight: var(--text-syntax-weight);
+}
+
+.syntax-default {
+    color: #ffffff;
 }

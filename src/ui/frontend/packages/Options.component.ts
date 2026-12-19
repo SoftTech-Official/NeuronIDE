@@ -1,6 +1,7 @@
-import { FileEntry, FileManager } from "../module/Explorer.module";
+import { ExplorerModel, FileEntry } from "../module/Explorer.module";
+import { FileManager } from "../services/FileManger.service";
 
-export function ListenToOptions(entry: FileEntry, file: FileManager, popup: HTMLElement, closePopup: () => void, onExit: () => void): () => void {
+export function ListenToOptions(entry: FileEntry, explorer: ExplorerModel, file: FileManager, popup: HTMLElement, closePopup: () => void, onExit: () => void): () => void {
     const cut = popup.querySelector<HTMLElement>("#cut");
     const copy = popup.querySelector<HTMLElement>("#copy");
     const paste = popup.querySelector<HTMLElement>("#paste");
@@ -33,37 +34,37 @@ export function ListenToOptions(entry: FileEntry, file: FileManager, popup: HTML
     };
 
     const CheckPasted = async (): Promise<void> => {
-        const hasSubFolder = await file.HandleSubFolder(entry.id);
-        const hasMoved = !(await file.getMoved());
+        const hasSubFolder = await file.clipBoard.InSubFolder(entry.id ?? -1);
+        const hasMoved = !(await file.clipBoard.getMoved());
         const hasSameName = await file.HasElements(entry.id ?? 0);
 
         if (hasSubFolder || hasMoved || hasSameName) {
             paste.style.opacity = "0.6";
-            file.pasteAvaiable(false);
+            file.clipBoard.pasteAvaiable(false);
             return;
         }
 
-        file.pasteAvaiable(true);
+        file.clipBoard.pasteAvaiable(true);
         paste.style.opacity = "1";
     };
 
     const handleCutClick = async (): Promise<void> => {
         if (unlistened) return;
         
-        file.HandleCut();
+        file.clipBoard.CutElements();
         exit();
     };
 
     const handleCopyClick = async (): Promise<void> => {
         if (unlistened) return;
         
-        file.HandleCopy();
+        file.clipBoard.CopyElements();
         exit();
     };
 
     const handlePasteClick = async (): Promise<void> => {
         if (unlistened || processingPaste) return;
-        if (!file.pasteAvaiable()) { return; }
+        if (!file.clipBoard.pasteAvaiable()) { return; }
 
         file.HandlePaste(entry.id ?? 0);
         exit();
@@ -71,33 +72,33 @@ export function ListenToOptions(entry: FileEntry, file: FileManager, popup: HTML
     
     const handleNewFile = async(): Promise<void> => {
         if (unlistened) return;
-        file.HandleCreateFile(entry.id ?? 0);
+        explorer.HandleCreateFile(entry.id ?? 0);
         exit();
     }
 
     const handleNewFolder = async (): Promise<void> => {
         if (unlistened) return;
 
-        file.HandleCreateFolder(entry.id ?? 0);
+        explorer.HandleCreateFolder(entry.id ?? 0);
         exit();
     }
 
     const handleExplorer = async (): Promise<void> => {
         if (unlistened) return;
-        file.HandleExplorerOpen(entry.id ?? 0);
+        explorer.OpenExplorer(entry.id ?? 0);
         exit();
     }
 
     const handleOpenWindow = async (): Promise<void> => {
         if (unlistened) return;
-        file.HandleNewWindow(entry.id ?? 0);
+        explorer.NewWindow(entry.id ?? 0);
         exit();
     }
 
     const handleDelete = async (): Promise<void> => {
         if (unlistened) return;
 
-        file.HandleDelete();
+        explorer.DeleteElement();
         exit();
     };
 
@@ -106,7 +107,7 @@ export function ListenToOptions(entry: FileEntry, file: FileManager, popup: HTML
 
         console.log(`Id: ${entry.id}`);
 
-        file.HandleRename(entry.id ?? 0);
+        explorer.HandleRename(entry.id ?? 0);
         exit();
     }
 

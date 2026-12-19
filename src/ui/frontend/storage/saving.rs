@@ -3,6 +3,7 @@ use wasm_bindgen::prelude::*;
 #[wasm_bindgen]
 pub struct EditorSave {
     current_pos: usize,
+    saved_position: usize,
 
     offset_text: Vec<usize>,
     inserted_text: Vec<String>,
@@ -54,13 +55,18 @@ impl EditorSave {
     pub fn new() -> Self {
         Self {
             current_pos: 0,
+            saved_position: 0,
             offset_text: Vec::new(),
             inserted_text: Vec::new(),
             deleted_text: Vec::new(),
         }
     }
 
-    pub fn insert_modified(&mut self, offset: usize, insert: String, delete: String,) {
+    pub fn insert_modified(&mut self, offset: usize, insert: String, delete: String) {
+        if self.current_pos < self.offset_text.len() && self.saved_position > self.current_pos {
+            self.saved_position = usize::MAX;
+        }
+
         self.offset_text.truncate(self.current_pos);
         self.inserted_text.truncate(self.current_pos);
         self.deleted_text.truncate(self.current_pos);
@@ -104,6 +110,15 @@ impl EditorSave {
             inserted_text: self.inserted_text[pos].clone(),
             deleted_text: self.deleted_text[pos].clone(),
         })
+    }
+
+    pub fn set_saved(&mut self) {
+        self.saved_position = self.current_pos;
+    }
+
+    pub fn is_saved(&self) -> bool {
+        println!("checking");
+        self.current_pos == self.saved_position
     }
 }
 

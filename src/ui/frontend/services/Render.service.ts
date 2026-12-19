@@ -1,10 +1,14 @@
 import { FileStorage } from "../storage/models/core/core";
-import { ReycleService } from "./Recycle.service";
+import { RecycleService } from "./Recycle.service";
 import { DomService } from "./Dom.service";
-import { ExplorerModel, FileManager } from "../module/Explorer.module";
-import { EditorModel } from "../module/Editor.module";
+import { ExplorerModel } from "../module/Explorer.module";
+import { FileManager } from "./FileManger.service";
+import { EditorModel, Position } from "../module/Editor.module";
 import { Editor } from "../storage/models/editor/editor";
 import { Edit } from "web-tree-sitter";
+import { SyntaxCapture } from "../module/Editor.module";
+import * as vscodeTextmate from "vscode-textmate";
+import { BackendAPI } from "./Backend.service";
 
 class ExplorerRender {
     protected memory: FileStorage;
@@ -20,11 +24,11 @@ class ExplorerRender {
     protected modifiedParents = new Set<number>();
 
     protected dom!: DomService;
-    protected recycle!: ReycleService;
-    protected explorer: FileManager;
+    protected recycle!: RecycleService;
+    protected explorer: ExplorerModel;
     protected tree: HTMLElement;
 
-    constructor(explorer: FileManager, memory: FileStorage, recycle: ReycleService, frame: HTMLElement, tree: HTMLElement) {
+    constructor(explorer: ExplorerModel, memory: FileStorage, recycle: RecycleService, frame: HTMLElement, tree: HTMLElement) {
         this.memory = memory;
         this.scrollFrame = frame;
         this.explorer = explorer;
@@ -72,10 +76,14 @@ class ExplorerRender {
         let parents: Set<number> = new Set();
         let children_count = 0;
 
+        
+        console.log(`ParentId: ${parentId} | Children: ${this.memory.get_children_count(parentId)}`);
+        
         if (parentId !== 0) {
             children_count = this.memory.get_children_count(parentId) ?? 0;
             if (children_count === 0) { return; }
         }
+
 
         const endIndex = lastIndex === 0 ? children_count : lastIndex;
 
@@ -152,7 +160,7 @@ class ExplorerRender {
         const newEntry = this.memory.get_child(OriginalId, endIndex + includedAmount);
 
         if (entry === undefined) { return; }
-        console.log(`Id: ${parent} | Name: ${this.explorer.GetElement(parent)?.name}`);
+        // console.log(`Id: ${parent} | Name: ${this.explorer.GetElement(parent)?.name}`);
 
         for (let i = 0; i < childrenCount; i++) {
             this.index--;
@@ -245,9 +253,7 @@ class ExplorerRender {
 
                 const scrollTop = this.scrollFrame.scrollTop;
                 const viewportHeight = this.scrollFrame.clientHeight;
-
                 const totalCount = this.memory.get_visible_count();
-
                 const firstIndex = Math.max(0, Math.floor(scrollTop / rowHeight) - buffer);
                 const lastIndex = Math.ceil((scrollTop + viewportHeight) / rowHeight) + buffer;
 
@@ -258,19 +264,19 @@ class ExplorerRender {
                 }
 
                 const direction = firstIndex < this.previousScrollTop ? "Up" : "Down";
-                const elements = this.RenderChildren(firstIndex, lastIndex, 1, direction);
+                const elements = this.RenderChildren(firstIndex, lastIndex, this.explorer.GetRootId(), direction);
 
                 if (!elements) { resolve(); return; }
 
                 for (const id of this.renderedIds) {
-                    if (id === 1) continue;
+                    if (id === this.explorer.GetRootId()) continue;
                     if (!elements.has(id)) { this.recycle.UnrenderChild(id); this.renderedIds.delete(id); }
                 }
 
                 this.index = 0;
                 this.position.clear();
 
-                this.recycle.RenderAllRecycled(direction, this.tree);
+                this.recycle.RenderAllRecycled(direction, !force, this.tree);
                 this.previousScrollTop = firstIndex;
 
                 this.tree.style.paddingTop = `${firstIndex * rowHeight}px`;
@@ -284,24 +290,42 @@ class ExplorerRender {
 
 class EditorRender {
     protected editor: EditorModel;
-    protected memory: Editor;    
-    protected scroll: HTMLElement;
-    protected sidelines: HTMLElement;
-    protected content: HTMLElement;
+    protected scroll: HTMLElement | null;
+    protected sideLines: HTMLElement | null;
+    protected content: HTMLElement | null;
 
     private visibleLines = new Map<number, HTMLElement>();
     private visibleSidebarLines = new Map<number, HTMLElement>();
     private space: Map<number, number> = new Map();
     private scrollFrame: number | null = null;
-
-    constructor(editor: EditorModel, memory: Editor, scroll: HTMLElement, sidelines: HTMLElement, content: HTMLElement) {
-        this.editor = editor;
-        this.memory = memory;
-        this.scroll = scroll;
-        this.sidelines = sidelines;
-        this.content = content;
-    }
     
+    private apis: BackendAPI;
+    private charWidth = 7.697265625;
+
+    private selectedLineElement: HTMLElement | null = null;
+    private measureContext = document.createElement("canvas").getContext("2d");    
+    private cachedFont = "";
+    private cachedPaddingLeft = 0;
+    private cachedLetterSpacing = 0;
+    
+    private isRenderingScroll = false;
+    private pendingScroll = false;
+    public preLoaded: Map<number, string> = new Map();
+
+    protected caret: HTMLElement;
+
+    constructor(windowId: number, editor: EditorModel, scroll: HTMLElement, sideLines: HTMLElement, content: HTMLElement, caret: HTMLElement) {
+        this.editor = editor;
+        this.scroll = scroll;
+        this.sideLines = sideLines;
+        this.content = content;
+        this.caret = caret;
+
+        windowId = windowId;
+        this.apis = new BackendAPI();
+    }
+
+
     public GetVisibleLine(line: number) { return this.visibleLines.get(line); }
     public GetVisibleSideBar(line: number) { return this.visibleSidebarLines.get(line); }
     public GetSpace(line: number) { return this.space.get(line); }
@@ -314,27 +338,52 @@ class EditorRender {
     public SetVisibleSideLine(line: number, element: HTMLElement) { this.visibleSidebarLines.set(line, element); }
     public SetSpace(line: number, space: number) { this.space.set(line, space); }
 
-    public HandleScroll() {
-        if (this.scrollFrame !== null) return;
+    public async HandleScroll(windowId: number) {
+        if (this.scrollFrame !== null) {
+            this.pendingScroll = true;
+            return;
+        }
 
-        this.scrollFrame = requestAnimationFrame(() => {
+        const window = this.editor.windowStates.get(windowId);
+        if (!window) return;
+
+        this.scrollFrame = requestAnimationFrame(async () => {
             this.scrollFrame = null;
 
-            const lineHeight = 21;
-            const preLoad = 25;
-            const totalLines = this.memory.line_count();
+            if (this.isRenderingScroll) {
+                this.pendingScroll = true;
+                return;
+            }
 
-            const firstVisibleLine = Math.max(0, Math.floor(this.scroll.scrollTop / lineHeight) - preLoad);
-            const lastVisibleLine = Math.min(totalLines, Math.ceil((this.scroll.scrollTop + this.scroll.clientHeight) / lineHeight) + preLoad);
+            if (!this.sideLines || !this.scroll || !this.content) return;
+            this.isRenderingScroll = true;
 
-            this.RenderAllEditor(firstVisibleLine, lastVisibleLine);
+            try {
+                const lineHeight = 21;
+                const preLoad = 25;
 
-            this.content.style.paddingTop = `${firstVisibleLine * lineHeight}px`;
-            this.content.style.paddingBottom = `${Math.max(0, totalLines - lastVisibleLine) * lineHeight}px`;
+                const totalLines = await this.apis.docuement.GetLineCount(windowId, window.contextId);
 
-            this.sidelines.style.transform = `translateY(${-this.scroll.scrollTop}px)`;
-            this.sidelines.style.paddingTop = `${firstVisibleLine * lineHeight + 5}px`;
-            this.sidelines.style.paddingBottom = `${Math.max(0, totalLines - lastVisibleLine) * lineHeight}px`;
+                const scrollTop = this.scroll.scrollTop;
+                const clientHeight = this.scroll.clientHeight;
+
+                const firstVisibleLine = Math.max(0, Math.floor(scrollTop / lineHeight) - preLoad);
+                const lastVisibleLine = Math.min(totalLines, Math.ceil((scrollTop + clientHeight) / lineHeight) + preLoad);
+
+                await this.RenderAllEditor(windowId, firstVisibleLine, lastVisibleLine);
+
+                this.content.style.paddingTop = `${firstVisibleLine * lineHeight}px`;
+                this.content.style.paddingBottom = `${Math.max(0, totalLines - lastVisibleLine) * lineHeight}px`;
+
+                this.sideLines.style.transform = `translateY(${-scrollTop}px)`;
+                this.sideLines.style.paddingTop = `${firstVisibleLine * lineHeight + 5}px`;
+                this.sideLines.style.paddingBottom = `${Math.max(0, totalLines - lastVisibleLine) * lineHeight}px`;
+            } catch (error) {
+                console.error("[HandleScroll]", error);
+            } finally {
+                this.isRenderingScroll = false;
+                if (this.pendingScroll) { this.pendingScroll = false;this.HandleScroll(windowId); }
+            }
         });
     }
 
@@ -350,28 +399,38 @@ class EditorRender {
 
         this.space.set(line, levels);
     }
+    
 
-    private RenderAllEditor(firstLine: number,lastLine: number): void {
+    private async RenderAllEditor(windowId: number, firstLine: number, lastLine: number): Promise<void> {
+        if (!this.sideLines || !this.content) return;
+
+        const window = this.editor.windowStates.get(windowId);
+        if (!window) return;
+
         const visibleLines = new Set<number>();
+        const linesText = await this.apis.docuement.GetLines(windowId, window.contextId, firstLine, lastLine);
 
         for (let line = firstLine; line < lastLine; line++) {
             visibleLines.add(line);
 
             if (this.visibleLines.has(line)) continue;
 
-            const lineText = this.memory.get_line(line) ?? "";
-            const captures = this.editor.GetCapturesForLine(line, lineText).captures;
-            const element = this.editor.RenderLine(lineText, line, captures);
+            const lineText = linesText[line - firstLine] ?? "";
+            const captures = this.editor.GetCapturesForLine(windowId, line, lineText);
+            const element = this.RenderLine(lineText, line, captures);
 
             element.dataset.line = String(line);
+
+            this.preLoaded.set(line, lineText);
             this.visibleLines.set(line, element);
             this.InsertLineInOrder(this.content, element, line);
 
-            const sidebarElement = this.editor.CreateLineNumber(line);
-            sidebarElement.dataset.line = String(line);
+            const sidebarElement = this.editor.CreateLineNumber(windowId, line);
+            if (!sidebarElement) continue;
 
+            sidebarElement.dataset.line = String(line);
             this.visibleSidebarLines.set(line, sidebarElement);
-            this.InsertLineInOrder(this.sidelines, sidebarElement, line);
+            this.InsertLineInOrder(this.sideLines, sidebarElement, line);
             this.RenderGuideLines(line, lineText);
         }
 
@@ -379,12 +438,368 @@ class EditorRender {
             if (visibleLines.has(line)) continue;
 
             element.remove();
+
+            this.preLoaded.delete(line);
             this.visibleLines.delete(line);
 
             this.visibleSidebarLines.get(line)?.remove();
             this.visibleSidebarLines.delete(line);
         }
     }
+
+    public RenderLine(lineText: string, lineNumber: number, captures: SyntaxCapture[], lineElement?: HTMLDivElement): HTMLDivElement {
+        let position = 0;
+
+        const element = lineElement ?? document.createElement("div");
+
+        element.className = "editor-line";
+        element.dataset.line = String(lineNumber);
+        element.style.height = "21px";
+        element.style.lineHeight = "21px";
+        element.style.boxSizing = "border-box";
+        element.style.position = "relative";
+
+        element.replaceChildren();
+
+        const guides = document.createElement("div");
+        guides.className = "indent-guides";
+
+        const leadingSpaces = lineText.length - lineText.trimStart().length;
+        let space = Math.floor(leadingSpaces / 4);
+
+        if (lineText.trim().length === 0) {
+            space = this.GetSpace(lineNumber - 1) ?? 0;
+        }
+
+        this.SetSpace(lineNumber, space);
+
+        for (let level = 0; level < space; level++) {
+            const guide = document.createElement("span");
+            guide.className = "indent-guide";
+            guide.style.left = `${level * 4 * this.charWidth}px`;
+            guides.appendChild(guide);
+        }
+
+        element.appendChild(guides);
+
+        for (const capture of captures) {
+            const start = Math.max(0, capture.startIndex);
+            const end = Math.min(lineText.length, capture.endIndex);
+
+            if (start >= lineText.length || end <= position) continue;
+
+            if (start > position) {
+                element.append(document.createTextNode(lineText.slice(position, start)));
+            }
+
+            const span = document.createElement("span");
+            span.className = capture.cssClass;
+            span.textContent = lineText.slice(Math.max(position, start), end);
+
+            element.appendChild(span);
+            position = end;
+        }
+
+        if (position < lineText.length) {
+            element.append(document.createTextNode(lineText.slice(position)));
+        }
+
+        if (lineText.length === 0) {
+            element.append(document.createElement("br"));
+        }
+
+        return element;
+    }
+
+    public async AddLine(windowId: number, line: number) {
+        const window = this.editor.windowStates.get(windowId);
+
+        if (!window || !this.content) return;
+
+        const lineHeight = 21;
+        const children = Array.from(this.content.children) as HTMLElement[];
+   
+        for (const element of children) {
+            const currentLine = Number(element.dataset.line);
+            if (currentLine >= line) { element.dataset.line = String(currentLine + 1); }
+        }
+
+        const newLine = this.RenderLine("", line, []);
+        newLine.dataset.line = String(line);
+
+        this.InsertLineInOrder(this.content, newLine, line);
+        this.content.style.paddingBottom = `${parseFloat(this.content.style.paddingBottom || "0") + lineHeight}px`;
+
+        const lastElement = this.content.lastElementChild as HTMLElement | null;
+        const lastLine = lastElement ? Number(lastElement.dataset.line) : -1;
+        const pushedLine = this.content.querySelector<HTMLElement>(`[data-line="${lastLine + 1}"]`);
+        
+        this.visibleLines.delete(lastLine);
+        this.preLoaded.delete(lastLine);
+        
+        pushedLine?.remove();
+        
+        await this.RenderCursor(windowId, false);
+    }
+
+    public async RenderEditor(windowId: number, registered: Map<number, string>, total: number, startLine: number, endLine: number, disable = false) {
+        const window = this.editor.windowStates.get(windowId);
+
+        if (!window) { return; }
+        if (!this.sideLines || !this.content) { return; }
+
+        const lineHeight = 21;
+        const fragment = document.createDocumentFragment();
+        const sidebarFragment = document.createDocumentFragment();
+
+        this.ClearVisibleLines();
+        this.ClearVisibleSideBar();
+
+        for (let line = startLine; line < endLine; line++) {
+            const lineText = registered.get(line) ?? "";
+            const sidebarElement = this.editor.CreateLineNumber(windowId, line);
+    
+            if (!sidebarElement) { continue; }
+
+            this.SetVisibleSideLine(line, sidebarElement);
+
+            sidebarFragment.appendChild(sidebarElement);
+            this.RenderGuideLines(line, lineText);
+
+            const captures = this.editor.GetCapturesForLine(windowId, line, lineText);
+            const element = this.RenderLine(lineText, line, captures);
+
+            element.dataset.line = String(line);
+
+            this.SetVisibleLine(line, element);
+            fragment.appendChild(element);
+        }
+
+        this.content.replaceChildren(fragment);
+        this.sideLines.replaceChildren(sidebarFragment);
+
+        const paddingTop = startLine * lineHeight;
+        const paddingBottom = Math.max(0, total - endLine) * lineHeight;
+
+        this.content.style.paddingTop = `${paddingTop}px`;
+        this.content.style.paddingBottom = `${paddingBottom}px`;
+
+        this.sideLines.style.paddingTop = `${paddingTop + 5}px`;
+        this.sideLines.style.paddingBottom = `${paddingBottom}px`;
+
+        await this.RenderCursor(windowId, disable);
+    }
+
+    public async RenderCursor(windowId: number, disable = false, add = 0) {
+        const window = this.editor.windowStates.get(windowId);
+        if (!window || !this.content || !this.caret) return;
+
+        const newActiveLine = this.GetVisibleSideBar(window.selectedLine.line - 1);
+
+        if (window.activeLineNumber !== newActiveLine) {
+            window.activeLineNumber?.classList.remove("active-line-number");
+            newActiveLine?.classList.add("active-line-number");
+            window.activeLineNumber = newActiveLine ?? null;
+        }
+
+        const line = window.selectedLine.line - 1;
+        const lineElement = this.GetVisibleLine(line);
+
+        if (!lineElement) {
+            this.caret.style.display = "none";
+            return;
+        }
+
+        if (window.selectedLineElement !== lineElement) {
+            window.selectedLineElement?.classList.remove("selected-line");
+            window.selectedLineElement = lineElement;
+        }
+
+        lineElement.classList.add("selected-line");
+
+        const length = window.selectedLine.text?.length ?? 0;
+        const column = disable ? window.selectedLine.col : Math.min(window.selectedLine.col, length);
+        const ctx = this.measureContext;
+
+        if (!ctx) {
+            this.caret.style.display = "none";
+            return;
+        }
+
+        if (this.cachedFont === "") {
+            const style = getComputedStyle(lineElement);
+
+            this.cachedFont = style.font;
+            this.cachedPaddingLeft = parseFloat(style.paddingLeft) || 0;
+            this.cachedLetterSpacing = parseFloat(style.letterSpacing) || 0;
+
+            ctx.font = this.cachedFont;
+        }
+
+        const lineStart = window.selectedLine.offset ?? 0;
+        const textLength = (this.preLoaded.get(line) ?? "").length;
+
+        const start = Math.max(0, Math.min(lineStart, textLength));
+        const end = Math.max(start, Math.min(lineStart + column, textLength));
+
+        const prefix = this.preLoaded.has(line) ? (this.preLoaded.get(line) ?? "").slice(0, column) : end > start ? await this.apis.docuement.GetRange(windowId, window.contextId, start, end) : "";
+        const prefixWidth = ctx.measureText(prefix).width;
+
+        const spacing = this.cachedLetterSpacing * column;
+
+        this.caret.style.left = `${this.cachedPaddingLeft + prefixWidth + spacing + 10}px`;
+        this.caret.style.top = `${line * 21}px`;
+        this.caret.style.height = "21px";
+        this.caret.style.display = "block";
+
+        if (this.caret.parentElement !== this.content ||
+            this.content.lastElementChild !== this.caret) {
+            this.content.appendChild(this.caret);
+        }
+
+        if (this.editor.GetOpenWindowId() === windowId) {
+            this.editor.UpdateCursorPosition(windowId);
+        }
+    }
+
+    public async RenderModifiedLines(windowId: number, text: string = "", deleteBefore = false, pos: Position | null = null, applyEdit = true) {
+        const window = this.editor.windowStates.get(windowId);
+        if (!window) return;
+
+        const line = (pos?.line ?? window.selectedLine.line) - 1;
+        const col = pos?.col ?? window.selectedLine.col;
+        const offset = pos?.offset ?? window.selectedLine.offset ?? 0;
+        const charIndex = offset + col;
+
+        if (applyEdit) {
+            if (deleteBefore) {
+                if (charIndex <= 0) return;
+                this.editor.NewChange(windowId, window.contextId , { offset: charIndex - 1, remove: 1 });
+            } else {
+                this.editor.NewChange(windowId, window.contextId, { offset: charIndex, text: text });
+            }
+        }
+
+        let updatedLine = this.preLoaded.get(line) ?? await this.apis.docuement.GetLineContent(windowId, window.contextId, line) ?? "";
+
+        if (applyEdit) {
+            const localCol = col;
+
+            if (deleteBefore) {
+                if (localCol > 0) updatedLine = updatedLine.slice(0, localCol - 1) + updatedLine.slice(localCol);
+            } else {
+                updatedLine = updatedLine.slice(0, localCol) + text + updatedLine.slice(localCol);
+            }
+        }
+
+        this.preLoaded.set(line, updatedLine);
+
+        if (pos === null || window.selectedLine.line === pos.line) {
+            this.preLoaded.set(line, updatedLine);
+            window.selectedLine.text = updatedLine;
+        }
+        
+        const previousState = line === 0 ? vscodeTextmate.INITIAL : window.lineStates.get(line - 1) ?? vscodeTextmate.INITIAL;
+        const result = this.editor.textMate.tokenizeLine(updatedLine, previousState);
+
+        window.tokens.set(line, result.tokens.map(token => ({
+            name: token.cssClass,
+            cssClass: token.cssClass,
+            text: updatedLine.slice(token.startIndex, token.endIndex),
+            startIndex: token.startIndex,
+            endIndex: token.endIndex,
+            line
+        })));
+
+        window.lineStates.set(line, result.state);
+        const lineElement = this.GetVisibleLine(line);
+
+        this.RenderGuideLines(line, updatedLine);
+
+        if (lineElement) {
+            const captures = this.editor.GetCapturesForLine(windowId, line, updatedLine);
+            this.RenderLine(updatedLine, line, captures, lineElement as HTMLDivElement);
+        }
+
+        if (pos === null || window.selectedLine.col <= pos.col) {
+            if (deleteBefore) window.selectedLine.col--;
+            else window.selectedLine.col += text.length;
+        }
+
+        await this.RenderCursor(windowId, false, deleteBefore === true ? -text.length : text.length);
+    }
+
+    public async NewRender(windowId: number) {
+        const window = this.editor.windowStates.get(windowId);
+        if (!window) return;
+        if (!this.sideLines || !this.scroll || !this.editor.container) return;
+
+        this.ClearVisibleLines();
+        this.ClearVisibleSideBar();
+        this.ClearSpaces();
+
+        window.tokens.clear();
+        window.lineStates.clear();
+
+        let previousState: vscodeTextmate.StateStack = vscodeTextmate.INITIAL;
+        const fragment = document.createDocumentFragment();
+
+        const lineHeight = 21;
+        const extraLines = 30;
+        const totalLines = await this.apis.docuement.GetLineCount(windowId, window.contextId);
+
+        const firstVisibleLine = Math.floor(this.scroll.scrollTop / lineHeight);
+        const visibleLines = Math.ceil(this.scroll.clientHeight / lineHeight);
+
+        const startLine = Math.max(0, firstVisibleLine - extraLines);
+        const endLine = Math.min(totalLines, firstVisibleLine + visibleLines + extraLines);
+
+        const TextLines = await this.apis.docuement.GetLines(windowId, window.contextId, startLine, endLine);
+
+        this.sideLines.replaceChildren();
+
+        for (let line = startLine; line < endLine; line++) {
+            const lineText = TextLines[line - startLine] ?? "";
+            const result = this.editor.textMate.tokenizeLine(lineText, previousState);
+            const sidebarElement = this.editor.CreateLineNumber(windowId, line);
+
+            if (!sidebarElement) continue;
+
+            window.tokens.set(line, result.tokens.map((token) => ({
+                name: token.cssClass,
+                cssClass: token.cssClass,
+                text: lineText.slice(token.startIndex, token.endIndex),
+                startIndex: token.startIndex,
+                endIndex: token.endIndex,
+                line,
+            })));
+
+            previousState = result.state;
+            window.lineStates.set(line, previousState);
+
+            this.preLoaded.set(line, lineText);
+            this.SetVisibleSideLine(line, sidebarElement);
+            this.sideLines.appendChild(sidebarElement);
+            this.RenderGuideLines(line, lineText);
+
+            const element = this.RenderLine(lineText, line, this.editor.GetCapturesForLine(windowId, line, lineText));
+
+            element.dataset.line = String(line);
+            this.SetVisibleLine(line, element);
+
+            fragment.appendChild(element);
+        }
+
+        this.editor.container.replaceChildren(fragment);
+        this.editor.container.style.paddingTop = `${startLine * lineHeight}px`;
+        this.editor.container.style.paddingBottom = `${Math.max(0, totalLines - endLine) * lineHeight}px`;
+
+        this.sideLines.style.transform = `translateY(${-this.scroll.scrollTop}px)`;
+        this.sideLines.style.paddingTop = `${firstVisibleLine * lineHeight + 5}px`;
+
+        await this.RenderCursor(windowId);
+    }
+        
 
     private InsertLineInOrder(container: HTMLElement, element: HTMLElement, line: number) {
         const next = Array.from(container.children).find(child => Number((child as HTMLElement).dataset.line) > line);
@@ -395,12 +810,23 @@ class EditorRender {
 export class RenderService {
     public editor!: EditorRender;
     public explorer!: ExplorerRender;
+    private editorWindows = new Map<number, EditorRender>();
 
-    public InitializeEditor(editor: EditorModel, memory: Editor, scroll: HTMLElement, sidelines: HTMLElement, content: HTMLElement) {
-        this.editor = new EditorRender(editor, memory, scroll, sidelines, content);
-    }
     
-    public InitializeExplorer(explorer: FileManager, memory: FileStorage, recycle: ReycleService, frame: HTMLElement, tree: HTMLElement) {
+    public GetEditor(windowId: number): EditorRender | undefined { return this.editorWindows.get(windowId); }
+    public ActivateEditor(windowId: number, editor: EditorModel, scroll: HTMLElement, sideLines: HTMLElement, content: HTMLElement, caret: HTMLElement) {
+        let renderer = this.editorWindows.get(windowId);
+
+        if (!renderer) {
+            renderer = new EditorRender(windowId, editor, scroll, sideLines, content, caret);
+
+            this.editorWindows.set(windowId, renderer);
+        }
+
+        this.editor = renderer;
+    }
+
+    public InitializeExplorer(explorer: ExplorerModel, memory: FileStorage, recycle: RecycleService, frame: HTMLElement, tree: HTMLElement) {
         this.explorer = new ExplorerRender(explorer, memory, recycle, frame, tree)
     }
 }

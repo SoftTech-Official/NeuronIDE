@@ -6,7 +6,7 @@ interface Modified {
     skip: boolean,
 }
 
-export class ReycleService {
+export class RecycleService {
     private dom: DomService;
     public RenderedDOM: FileEntryDOM[] = [];
     private modifiedOrder: Modified | null = null;
@@ -21,7 +21,7 @@ export class ReycleService {
         this.RenderedDOM = [];
         this.modifiedOrder = null;
 
-        this.RenderAllRecycled("Down", container);
+        this.RenderAllRecycled("Down", true, container);
     }
 
     public SetOrderModified(id: number, skip: boolean) {
@@ -60,6 +60,7 @@ export class ReycleService {
         if (!element.row || element.row === element.element) {
             element.row = document.createElement("div");
             element.row.className = "tree-folder-row no_drag allow_click_only";
+            element.element.style.backgroundColor = this.model.GetHoveredElement() === entry.id ? "rgba(75, 85, 99, 0.15)" : "";
 
             const content = document.createElement("div");
             content.className = "tree-folder-content";
@@ -119,12 +120,31 @@ export class ReycleService {
         content.append(element.icon, element.name);
 
         element.element.replaceChildren(content);
+        element.element.style.backgroundColor = this.model.GetHoveredElement() === entry.id ? "rgba(75, 85, 99, 0.15)" : "";
+        element.element.style.backgroundColor = this.model.GetOpenedFile() === entry.id ? "rgba(75, 85, 99, 0.15)" : "";
 
         element.row = element.element;
         element.actions = undefined;
         element.modified = true;
 
         this.SetEntryIcon(element.icon, entry);
+    }
+
+    private UpdateElement(element: FileEntryDOM, entry: FileEntry): void {
+        const isFolder = element.element.classList.contains("folder");
+        const shouldBeFolder = entry.kind === "Directory";
+
+        if (isFolder !== shouldBeFolder) {
+            element.children = undefined;
+            element.toggle = undefined;
+            element.actions = undefined;
+        }
+
+        if (shouldBeFolder) {
+            this.UpdateFolder(element, entry);
+        } else {
+            this.UpdateFile(element, entry);
+        }
     }
 
     private ResetRecycledElement(element: FileEntryDOM, entry: FileEntry): void {
@@ -149,11 +169,7 @@ export class ReycleService {
         element.name.textContent = entry.name;
         element.element.style.backgroundColor = this.model.OnHover(entry.id ?? -1) ? "rgba(59, 130, 246, 0.12);" : "";
 
-        if (entry.kind === "Directory") {
-            this.UpdateFolder(element, entry);
-        } else if (entry.kind === "File") {
-            this.UpdateFile(element, entry);
-        }
+        this.UpdateElement(element, entry);
 
         entry.element = element.element;
         entry.toggleElement = entry.kind === "Directory" ? element.toggle : undefined;
@@ -293,13 +309,19 @@ export class ReycleService {
         element.modified = false;
     }
 
-    public RenderAllRecycled(appened: "Up" | "Down" | null, container: HTMLElement): void {
+    public RenderAllRecycled(appened: "Up" | "Down" | null, onScroll: boolean, container: HTMLElement): void {
         console.log(`Rendering.`);
         const fragment = document.createDocumentFragment();
         let reorder = false;
         let skipNext = false;
 
         for (const element of this.RenderedDOM) {
+            if (onScroll) {
+                this.GetGuideLines(element);
+                fragment.appendChild(element.element);
+                continue;
+            }
+
             if (element.modified) { this.GetGuideLines(element); element.modified = false; }
             if (this.modifiedOrder?.id === element.id) { reorder = true; skipNext = this.modifiedOrder.skip; }
             if (!reorder) continue;
@@ -308,7 +330,7 @@ export class ReycleService {
             fragment.appendChild(element.element);
         }
 
-        if (reorder) {
+        if (reorder || onScroll) {
             container.appendChild(fragment);
             this.modifiedOrder = null;
         }

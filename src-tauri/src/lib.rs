@@ -1,8 +1,14 @@
+pub mod docuement;
+pub mod directory;
+
+use crate::docuement::{Docuement, ChangePosition};
+use crate::directory::{Directory};
 use std::fs;
 use std::path::PathBuf;
 
 use serde::Serialize;
 use tauri::async_runtime::spawn_blocking;
+use tauri::path::BaseDirectory::Document;
 use std::path::Path;
 
 use std::fs::File;
@@ -16,7 +22,15 @@ use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri::{WebviewUrl, WebviewWindowBuilder};
 use tauri::{AppHandle, Emitter, State};
 
-use notify::{RecommendedWatcher, RecursiveMode, Watcher};
+use notify::{Event, RecommendedWatcher, RecursiveMode, Watcher};
+use tauri::Manager;
+use dockspace_os::{
+    desktop_cursor_position,
+    window_at_desktop_point,
+    NativeWindowKey,
+};
+
+use raw_window_handle::HasWindowHandle;
 
 pub struct ExplorerWatcher {
     watcher: Mutex<Option<RecommendedWatcher>>,
@@ -198,15 +212,23 @@ async fn move_folder(from: String, to: String) -> Result<(), String> {
 
 pub fn run() {
     tauri::Builder::default()
+        .manage(DragTransferState { pending: Mutex::new(None)})
+        .manage(DragState::default())
         .manage(ExplorerWatcher::default())
+        .manage(Mutex::new(Docuement::new()))
+        .manage(Mutex::new(Directory::new()))
+        .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
+            let active = app.state::<DragState>().active.clone();
+
+            start_global_mouse_tracker(app.handle().clone(), active,);
+
             if cfg!(debug_assertions) {
                 app.handle().plugin(tauri_plugin_log::Builder::default().level(log::LevelFilter::Info).build())?;
             }
 
-            
             #[cfg(not(debug_assertions))]
             {
                 use tauri::Manager;
@@ -217,12 +239,26 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![ scan_directory, read_file, save_file, create_folder, create_file, write_file_clipboard, move_folder, open_in_explorer, delete_element, rename_element, move_elements, get_type, copy_elements, open_file, open_folder, new_file, new_window, read_clipboard, get_recent, write_recent, remove_recent, start_explorer_watch, stop_explorer_watch, restore_element ])
+        .invoke_handler(tauri::generate_handler![ scan_directory, set_drag_tracking, read_file, save_file, create_folder, create_file, write_file_clipboard, move_folder, open_in_explorer, delete_element, rename_element, move_elements, get_type, copy_elements, open_file, open_folder, new_window, read_clipboard, get_recent, write_recent, remove_recent, start_explorer_watch, stop_explorer_watch, restore_element, open_overlay_devtools, set_pending_transfer, get_pending_transfer, clear_pending_transfer, confirm_tab_transfer, transfer_established, new_document, remove_document, new_context, remove_context, insert_text, remove_text, get_text, new_context, remove_context, has_context, swap_context, insert_text, remove_text, get_text, get_buffer_text, set_text, char_count, line_count, get_line, get_line_content, get_char, get_range, get_position, line_to_char, char_to_line, get_lines, reset_document, new_file, new_file_id, new_file_ids, update_changes ])
         .run(tauri::generate_context!())
         .expect("error while building tauri application");
 }
 
 const FILE_CLIPBOARD_FORMAT: &str = "application/x-neuronide-file-list";
+
+#[tauri::command]
+fn open_overlay_devtools(app: tauri::AppHandle) {
+    #[cfg(debug_assertions)]
+    {
+        use tauri::Manager;
+
+        if let Some(window) = app.get_webview_window("drag-overlay") {
+            window.open_devtools();
+        } else {
+            eprintln!("Drag overlay window not found");
+        }
+    }
+}
 
 #[tauri::command]
 fn write_file_clipboard(payload: String) -> Result<(), String> {
@@ -504,3 +540,315 @@ fn stop_explorer_watch(state: State<'_, ExplorerWatcher>) -> Result<(), String> 
     Ok(())
 }
 
+
+
+use rdev::{listen, EventType};
+use std::{ sync::{ atomic::{AtomicBool, Ordering}, Arc, }, thread, time::{Duration, Instant}, };
+
+#[derive(Default)]
+struct DragState {
+    active: Arc<AtomicBool>,
+}
+
+#[derive(Clone, Serialize)]
+struct MousePosition {
+    x: f64,
+    y: f64,
+}
+
+use serde::{Deserialize};
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PendingTransfer {
+    pub id: i32,
+    pub window_id: i32,
+    pub path: String,
+    pub name: String,
+    pub source_window: String,
+    pub target_window: Option<String>,
+    pub selected: bool,
+}
+
+pub struct DragTransferState {
+    pub pending: Mutex<Option<PendingTransfer>>,
+}
+
+fn get_window_under_cursor(app: &tauri::AppHandle) -> Option<String> {
+    let point = desktop_cursor_position()?;
+
+    let overlay_key = match app.get_webview_window("drag-overlay") {
+        Some(overlay) => match overlay.window_handle() {
+            Ok(handle) => NativeWindowKey::from_handle(handle),
+            Err(_) => None,
+        },
+        None => None,
+    };
+
+    let exclude: Vec<NativeWindowKey> = overlay_key.into_iter().collect();
+    let target = window_at_desktop_point(point, &exclude)?;
+
+    for (label, window) in app.webview_windows() {
+        if label == "drag-overlay" {
+            continue;
+        }
+
+        let native_key = match window.window_handle() {
+            Ok(handle) => NativeWindowKey::from_handle(handle),
+            Err(_) => continue,
+        };
+
+        if native_key == Some(target) {
+            return Some(label);
+        }
+    }
+
+    None
+}
+
+fn handle_drag_drop(app: &tauri::AppHandle) {
+    if let Some(destination) = get_window_under_cursor(app) {
+        if let Some(state) = app.try_state::<DragTransferState>() {
+            if let Ok(mut pending) = state.pending.lock() {
+                if let Some(transfer) = pending.as_mut() { transfer.target_window = Some(destination.clone()); }
+            }
+        }
+
+        let _ = app.emit_to(&destination, "drag:drop", ());
+    }
+
+    let _ = app.emit_to("drag-overlay", "drag:end", ());
+}
+
+fn start_global_mouse_tracker(app: tauri::AppHandle, active: Arc<AtomicBool>,) {
+    thread::spawn(move || {
+        let _ = listen(move |event| {
+            match event.event_type {
+                EventType::MouseMove { x, y } => {
+                    if !active.load(Ordering::Relaxed) { return; }
+                    let _ = app.emit("drag:move", MousePosition { x, y });
+                }
+
+                EventType::ButtonRelease(rdev::Button::Left) => {
+                    if !active.swap(false, Ordering::Relaxed) {
+                        return;
+                    }
+
+                    let app_handle = app.clone();
+
+                    let _ = app.run_on_main_thread(move || {
+                        handle_drag_drop(&app_handle);
+                    });
+                }
+
+                _ => {}
+            }
+        });
+    });
+}
+
+#[tauri::command]
+fn set_drag_tracking(active: bool, state: tauri::State<'_, DragState>) {
+    state.active.store(active, Ordering::Relaxed);
+}
+
+#[tauri::command]
+fn set_pending_transfer(state: tauri::State<'_, DragTransferState>, transfer: PendingTransfer) -> Result<(), String> {
+    *state.pending.lock().map_err(|e| e.to_string())? = Some(transfer);
+    Ok(())
+}
+
+#[tauri::command]
+fn get_pending_transfer(state: tauri::State<'_, DragTransferState>) -> Result<Option<PendingTransfer>, String> {
+    Ok(state.pending.lock().map_err(|e| e.to_string())?.clone())
+}
+
+#[tauri::command]
+fn clear_pending_transfer(state: tauri::State<'_, DragTransferState>) -> Result<(), String> {
+    *state.pending.lock().map_err(|e| e.to_string())? = None;
+    Ok(())
+}
+
+#[tauri::command]
+fn confirm_tab_transfer(source_window: String, path: String, state: tauri::State<'_, DragTransferState>,) -> Result<(), String> {
+    let mut pending = state.pending.lock().map_err(|e| e.to_string())?;
+
+    if let Some(transfer) = pending.as_ref() {
+        if transfer.source_window == source_window && transfer.path == path { *pending = None; return Ok(()); }
+    }
+
+    Err("Pending transfer does not match".into())
+}
+
+#[tauri::command]
+fn transfer_established(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, DragTransferState>
+) -> Result<PendingTransfer, String> {
+    let mut pending = state.pending.lock().map_err(|e| e.to_string())?;
+    let transfer = pending.as_ref().ok_or("No pending transfer")?.clone();
+
+    println!("[Transfer] Sending event to: {}", transfer.source_window);
+
+    app.emit_to(&transfer.source_window, "drag:transfer_established", transfer.clone())
+        .map_err(|e| {
+            println!("[Transfer] Emit failed: {}", e);
+            e.to_string()
+        })?;
+
+    println!("[Transfer] Event emitted successfully");
+
+    *pending = None;
+    Ok(transfer)
+}
+type DocumentState = Mutex<Docuement>;
+
+#[tauri::command]
+fn new_document(state: State<'_, DocumentState>) -> Result<i32, String> {
+    let mut doc = state.lock().map_err(|e| e.to_string())?;
+    Ok(doc.new_document())
+}
+
+#[tauri::command]
+fn remove_document(document_id: i32, state: State<'_, DocumentState>,) -> Result<(), String> {
+    let mut doc = state.lock().map_err(|e| e.to_string())?;
+    doc.remove_document(document_id);
+    Ok(())
+}
+
+#[tauri::command]
+fn new_context(document_id: i32, context_id: i32, state: State<'_, DocumentState>) -> Result<(), String> {
+    let mut doc = state.lock().map_err(|e| e.to_string())?;
+    doc.new_context(document_id, context_id)
+}
+
+#[tauri::command]
+fn remove_context(document_id: i32, context_id: i32, state: State<'_, DocumentState>) -> Result<(), String> {
+    let mut doc = state.lock().map_err(|e| e.to_string())?;
+    doc.remove_context(document_id, context_id)
+}
+
+#[tauri::command]
+fn has_context(document_id: i32, context_id: i32, state: State<'_, DocumentState>) -> Result<bool, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    Ok(doc.has_context(document_id, context_id))
+}
+
+#[tauri::command]
+fn swap_context(state: State<'_, Mutex<Docuement>>, from: i32, to: i32, id: i32) -> Result<(), String> {
+    state.lock().map_err(|e| e.to_string())?.swap_context(from, to, id)
+}
+
+#[tauri::command]
+fn update_changes(document_id: i32, context_id: i32, changes: Vec<ChangePosition>, state: State<'_, DocumentState>) -> Result<(), String> {
+    let mut doc = state.lock().map_err(|e| e.to_string())?;
+    doc.update_changes(document_id, context_id, changes)
+}
+
+#[tauri::command]
+fn insert_text(document_id: i32, context_id: i32, text: String, offset: usize, state: State<'_, DocumentState>) -> Result<(), String> {
+    let mut doc = state.lock().map_err(|e| e.to_string())?;
+    doc.insert_text(document_id, context_id, text, offset)
+}
+
+#[tauri::command]
+fn remove_text(document_id: i32, context_id: i32, offset: usize, length: usize, state: State<'_, DocumentState>) -> Result<(), String> {
+    let mut doc = state.lock().map_err(|e| e.to_string())?;
+    doc.remove_text(document_id, context_id, offset, length)
+}
+
+#[tauri::command]
+fn get_text(document_id: i32, context_id: i32, state: State<'_, DocumentState>) -> Result<String, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.get_text(document_id, context_id)
+}
+
+#[tauri::command]
+fn get_buffer_text(document_id: i32, context_id: i32, state: State<'_, DocumentState>) -> Result<String, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.get_buffer_text(document_id, context_id)
+}
+
+#[tauri::command]
+fn set_text(document_id: i32, context_id: i32, text: String, state: State<'_, DocumentState>) -> Result<(), String> {
+    let mut doc = state.lock().map_err(|e| e.to_string())?;
+    doc.set_text(document_id, context_id, text)
+}
+
+#[tauri::command]
+fn char_count(document_id: i32, context_id: i32, state: State<'_, DocumentState>) -> Result<usize, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.char_count(document_id, context_id)
+}
+
+#[tauri::command]
+fn line_count(document_id: i32, context_id: i32, state: State<'_, DocumentState>) -> Result<usize, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.line_count(document_id, context_id)
+}
+
+#[tauri::command]
+fn get_line(document_id: i32, context_id: i32, line: usize, state: State<'_, DocumentState>) -> Result<Option<String>, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.get_line(document_id, context_id, line)
+}
+
+#[tauri::command]
+fn get_lines(document_id: i32, context_id: i32, start: usize, end: usize, state: State<'_, DocumentState>) -> Result<Vec<String>, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.get_lines(document_id, context_id, start, end)
+}
+
+#[tauri::command]
+fn get_line_content(document_id: i32, context_id: i32, line_index: usize, state: State<'_, DocumentState>) -> Result<Option<String>, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.get_line_content(document_id, context_id, line_index)
+}
+
+#[tauri::command]
+fn get_char(document_id: i32, context_id: i32, char_index: usize, state: State<'_, DocumentState>) -> Result<Option<String>, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.get_char(document_id, context_id, char_index)
+}
+
+#[tauri::command]
+fn get_range(document_id: i32, context_id: i32, start: usize, end: usize, state: State<'_, DocumentState>) -> Result<String, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.get_range(document_id, context_id, start, end)
+}
+
+#[tauri::command]
+fn get_position(document_id: i32, context_id: i32, char_index: usize, state: State<'_, DocumentState>) -> Result<Vec<usize>, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.get_position(document_id, context_id, char_index)
+}
+
+#[tauri::command]
+fn line_to_char(document_id: i32, context_id: i32, line_index: usize, state: State<'_, DocumentState>) -> Result<usize, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.line_to_char(document_id, context_id, line_index)
+}
+
+#[tauri::command]
+fn char_to_line(document_id: i32, context_id: i32, char_index: usize, state: State<'_, DocumentState>) -> Result<usize, String> {
+    let doc = state.lock().map_err(|e| e.to_string())?;
+    doc.char_to_line(document_id, context_id, char_index)
+}
+
+#[tauri::command]
+fn reset_document(document_id: i32, state: State<'_, Mutex<Docuement>>) -> Result<(), String> {
+    let mut doc = state.lock().map_err(|e| e.to_string())?;
+    doc.reset_document(document_id)
+}
+
+#[tauri::command]
+fn new_file_id(state: State<'_, Mutex<Directory>>) -> Result<i32, String> {
+    let mut directory = state.lock().map_err(|e| e.to_string())?;
+    Ok(directory.new_file())
+}
+
+#[tauri::command]
+fn new_file_ids(state: State<'_, Mutex<Directory>>, count: i32) -> Result<Vec<i32>, String> {
+    let mut directory = state.lock().map_err(|e| e.to_string())?;
+    Ok(directory.new_files(count))
+}
