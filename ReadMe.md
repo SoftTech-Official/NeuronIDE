@@ -1,13 +1,13 @@
 # NeuronIDE
 ![](./icons/example.png)
-A free/open source lightweight and resource-efficient IDE made for heavy work while being fully beginner-friendly. The IDE is cross-platform, supporting Windows, Linux and Mac. With Android and IOS releases coming soon.
+A free/open source lightweight and resource-efficient IDE made for heavy work while being fully beginner-friendly. The IDE is cross-platform, supporting Windows, Linux, and Mac with Android and IOS releases coming soon.
 
 
 Comes with all the development tools you know and love and will boost your work productivity: profiler, debugger, UI viewer. Much more coming soon.
 
-NeuronIDE fully respects the user's privacy; it never collects any data and your usage will never be sold.
+NeuronIDE fully respects the user's privacy; it never collects any data, and your usage will never be sold.
 
-> Warning: This IDE is still under development ( Pre Alpha state ). This is not meant to be used at the current time! This is not meant to be used or istalled
+> Warning: This IDE is still under development (Pre-Alpha state ). This is not meant to be used at the current time! This is not meant to be used or installed
 
 
 ## Features
@@ -21,11 +21,11 @@ NeuronIDE comes with multiple built-in tools made and designed to boost your dev
 
 - **GitHub Integration:** Connect your GitHub account directly to NeuronIDE to browse, access, and select your repositories without leaving the IDE. Easily bring your projects into your development environment and manage your workflow in one place! You can use git directly to control your repo.
 
-- ** Official plugin support **: Extended plugins that connect to the IDE via the official APIs. Check our logs for built-in [supported APIs](./docs/apis.md)
+- **Official plugin support**: Extended plugins that connect to the IDE via the official APIs. Check our logs for built-in [supported APIs](./docs/apis.md)
 
 - **Customizations & Settings**: Adapt your development environment to your personal workflow with deep/simple to use settings.
 
-- **Updates**: Each update includes new features to improve the usage experience. From new tools that can be used to make your workflow easier to optimizations that make the IDE perform better.
+- **Updates**: Each update includes new features to improve the usage experience from new tools that can be used to make your workflow easier to optimizations that make the IDE perform better.
 
 - **Support & Bug Reports:** If you encounter a bug, unexpected behavior, or any other issue while using NeuronIDE, please report it through our [GitHub Issues](https://github.com/mrbatataprog/NeuronIDE/issues). Your feedback helps us identify problems and improve the project.
 
@@ -68,7 +68,7 @@ The backend stands on full file operations and communicates with the frontend vi
 
 ### Development Requirements
 ---
-In case you want to get into contributing into the project. Make sure you have:
+In case you want to get into contributing to the project. Make sure you have:
 - Git ( Optional ).
 - Npm/node.js to run the frontend. Or a supported alternative runtime for the webview.
 - Rust toolchain (RustC and cargo). Install the Tauri framework via:
@@ -80,11 +80,11 @@ npm install -D @tauri-apps/cli # Installion for NPM
 npm install @tauri-apps/api # Installion for APIs too
 
 
-npm install -D vite typescript # Optional. Install vite for hot reload for the UI
+npm install -D vite typescript # Optional. Install Vite for hot reload for the UI
 ```
 ```bash
 cargo tauri dev # To run in development mode
-cargo tauri build # To build the release mode
+cargo tauri build # To build in release mode
 ```
 
 
@@ -100,11 +100,11 @@ cargo tauri build # To build the release mode
 5. **Testing & Contributions** Test changes and submit a request for contribution.
 6. **UI Compatibility** Ensure UI changes work across different screen sizes and display scaling settings. in case of changing anything UI related.
 
-> **Info:** All submitted code will be reviewed/Test. It may takes time before accepting your request. Using AI is not allowed for coding.
+> **Info:** All submitted code will be reviewed/Test. It may take time before accepting your request. Using AI is not allowed for coding.
 
 6. **UI Compatibility** Ensure UI changes work across different screen sizes and display scaling settings. In case of changing anything UI related.
 
-> **Info:** All submitted code will be reviewed/Test. It may take time before accepting your request. Using AI is not allowed for coding.
+> **Info:** All submitted code will be reviewed/Test. It may take time before we accept your request. Using AI is not allowed for coding.
 
 ### Performance & Compatibility
 ---
