@@ -1,3 +1,3 @@
-fn main() {
-    println!("Hello, world!");
-}
+// Ignore this file.
+
+fn main() {}

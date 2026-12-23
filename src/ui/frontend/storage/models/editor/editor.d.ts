@@ -19,7 +19,7 @@ export class Editor {
     get_lines(start: number, end: number): string;
     get_position(char_index: number): Uint32Array;
     get_range(start: number, end: number): string;
-    get_text(): string;
+    get_text(id: number): string;
     get_text_from_byte(byte_index: number): string;
     has_buffer(id: number): boolean;
     insert(char_index: number, text: string): void;
@@ -28,7 +28,7 @@ export class Editor {
     constructor();
     remove_buffer(id: number): void;
     replace(start: number, end: number, replacement: string): void;
-    set_text(text: string): void;
+    set_text(id: number, text: string): void;
     switch_buffer(id: number): void;
     utf16_length(): number;
     utf16_to_char(utf16_index: number): number;
@@ -54,7 +54,7 @@ export interface InitOutput {
     readonly editor_get_lines: (a: number, b: number, c: number) => [number, number, number, number];
     readonly editor_get_position: (a: number, b: number) => [number, number, number, number];
     readonly editor_get_range: (a: number, b: number, c: number) => [number, number, number, number];
-    readonly editor_get_text: (a: number) => [number, number, number, number];
+    readonly editor_get_text: (a: number, b: number) => [number, number, number, number];
     readonly editor_get_text_from_byte: (a: number, b: number) => [number, number, number, number];
     readonly editor_has_buffer: (a: number, b: number) => number;
     readonly editor_insert: (a: number, b: number, c: number, d: number) => [number, number];
@@ -63,7 +63,7 @@ export interface InitOutput {
     readonly editor_new: () => number;
     readonly editor_remove_buffer: (a: number, b: number) => void;
     readonly editor_replace: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly editor_set_text: (a: number, b: number, c: number) => [number, number];
+    readonly editor_set_text: (a: number, b: number, c: number, d: number) => [number, number];
     readonly editor_switch_buffer: (a: number, b: number) => [number, number];
     readonly editor_utf16_length: (a: number) => [number, number, number];
     readonly editor_utf16_to_char: (a: number, b: number) => [number, number, number];

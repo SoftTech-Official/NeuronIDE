@@ -1,0 +1,223 @@
+Date : 2026-12-22 13:45:52
+Directory : c:\Users\Client\Desktop\Projects\BatataIDE\src
+Total : 161 files,  34778 codes, 89 comments, 3014 blanks, all 37881 lines
+
+Languages
++-------------------------+------------+------------+------------+------------+------------+
+| language                | files      | code       | comment    | blank      | total      |
++-------------------------+------------+------------+------------+------------+------------+
+| WebAssembly Text Format |          1 |     12,463 |          0 |        233 |     12,696 |
+| JSON                    |          4 |     11,811 |          0 |          0 |     11,811 |
+| TypeScript              |         20 |      6,244 |         14 |      1,851 |      8,109 |
+| PostCSS                 |         10 |      2,536 |         31 |        606 |      3,173 |
+| HTML                    |         11 |        711 |         41 |        116 |        868 |
+| Rust                    |          3 |        578 |          1 |        150 |        729 |
+| XML                     |        110 |        229 |          0 |         28 |        257 |
+| TOML                    |          2 |        206 |          2 |         30 |        238 |
++-------------------------+------------+------------+------------+------------+------------+
+
+Directories
++------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                           | files      | code       | comment    | blank      | total      |
++------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                              |        161 |     34,778 |         89 |      3,014 |     37,881 |
+| . (Files)                                                                                      |          2 |          5 |          2 |          2 |          9 |
+| core                                                                                           |          2 |        206 |          2 |         30 |        238 |
+| ui                                                                                             |        157 |     34,567 |         85 |      2,982 |     37,634 |
+| ui (Files)                                                                                     |          5 |        540 |         40 |         91 |        671 |
+| ui\css                                                                                         |         10 |      2,536 |         31 |        606 |      3,173 |
+| ui\css (Files)                                                                                 |          3 |      1,174 |          2 |        294 |      1,470 |
+| ui\css\packages                                                                                |          7 |      1,362 |         29 |        312 |      1,703 |
+| ui\frontend                                                                                    |         19 |      6,750 |         13 |      1,973 |      8,736 |
+| ui\frontend (Files)                                                                            |          2 |        227 |          0 |         56 |        283 |
+| ui\frontend\module                                                                             |          5 |      2,602 |          4 |        758 |      3,364 |
+| ui\frontend\packages                                                                           |          1 |        152 |          0 |         30 |        182 |
+| ui\frontend\services                                                                           |          9 |      3,192 |          9 |        980 |      4,181 |
+| ui\frontend\storage                                                                            |          2 |        577 |          0 |        149 |        726 |
+| ui\public                                                                                      |        122 |     12,278 |          1 |         79 |     12,358 |
+| ui\public\icons                                                                                |        110 |        229 |          0 |         28 |        257 |
+| ui\public\icons (Files)                                                                        |         49 |         55 |          0 |          0 |         55 |
+| ui\public\icons\errors                                                                         |          1 |          1 |          0 |          0 |          1 |
+| ui\public\icons\folders                                                                        |          8 |         52 |          0 |          8 |         60 |
+| ui\public\icons\folders\close                                                                  |          4 |         25 |          0 |          4 |         29 |
+| ui\public\icons\folders\open                                                                   |          4 |         27 |          0 |          4 |         31 |
+| ui\public\icons\git                                                                            |          1 |          1 |          0 |          0 |          1 |
+| ui\public\icons\languages                                                                      |         18 |         79 |          0 |         19 |         98 |
+| ui\public\icons\menu                                                                           |         20 |         20 |          0 |          0 |         20 |
+| ui\public\icons\path                                                                           |          3 |         11 |          0 |          1 |         12 |
+| ui\public\icons\screens                                                                        |          3 |          3 |          0 |          0 |          3 |
+| ui\public\icons\settings                                                                       |          6 |          6 |          0 |          0 |          6 |
+| ui\public\icons\window                                                                         |          1 |          1 |          0 |          0 |          1 |
+| ui\public\languages                                                                            |          4 |     11,811 |          0 |          0 |     11,811 |
+| ui\public\packages                                                                             |          8 |        238 |          1 |         51 |        290 |
+| ui\syntax                                                                                      |          1 |     12,463 |          0 |        233 |     12,696 |
+| ui\syntax\languages                                                                            |          1 |     12,463 |          0 |        233 |     12,696 |
++------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++------------------------------------------------------------------------------------------------+-------------------------+------------+------------+------------+------------+
+| filename                                                                                       | language                | code       | comment    | blank      | total      |
++------------------------------------------------------------------------------------------------+-------------------------+------------+------------+------------+------------+
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\core\Cargo.lock                                 | TOML                    |        193 |          2 |         26 |        221 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\core\Cargo.toml                                 | TOML                    |         13 |          0 |          4 |         17 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\main.rs                                         | Rust                    |          1 |          1 |          1 |          3 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\assets.ts                                    | TypeScript              |          9 |          0 |          3 |         12 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\css\ids.css                                  | PostCSS                 |          0 |          0 |          1 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\css\index.css                                | PostCSS                 |      1,122 |          2 |        277 |      1,401 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\css\packages\editor.css                      | PostCSS                 |         41 |          0 |         10 |         51 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\css\packages\error.css                       | PostCSS                 |         40 |          0 |          9 |         49 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\css\packages\information.css                 | PostCSS                 |         67 |          0 |         20 |         87 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\css\packages\message.css                     | PostCSS                 |        164 |          0 |         26 |        190 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\css\packages\notification.css                | PostCSS                 |        485 |          0 |        118 |        603 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\css\packages\options.css                     | PostCSS                 |        151 |          0 |         29 |        180 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\css\packages\window.css                      | PostCSS                 |        414 |         29 |        100 |        543 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\css\syntax.css                               | PostCSS                 |         52 |          0 |         16 |         68 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\editor.html                                  | HTML                    |        197 |          0 |         27 |        224 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\editor.ts                           | TypeScript              |          0 |          0 |          1 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\main.ts                             | TypeScript              |        227 |          0 |         55 |        282 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\module\Editor.module.ts             | TypeScript              |        924 |          2 |        296 |      1,222 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\module\Explorer.module.ts           | TypeScript              |        719 |          0 |        203 |        922 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\module\Menu.module.ts               | TypeScript              |        267 |          0 |         64 |        331 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\module\Tab.module.ts                | TypeScript              |        618 |          1 |        175 |        794 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\module\ToolsFrame.module.ts         | TypeScript              |         74 |          1 |         20 |         95 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\packages\Menu.component.ts          | TypeScript              |        152 |          0 |         30 |        182 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\services\Backend.service.ts         | TypeScript              |        193 |          0 |         45 |        238 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\services\Dom.service.ts             | TypeScript              |        617 |          1 |        201 |        819 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\services\FileManger.service.ts      | TypeScript              |        685 |          0 |        188 |        873 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\services\Memory.service.ts          | TypeScript              |          0 |          0 |          1 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\services\Notification.service.ts    | TypeScript              |        414 |          0 |        108 |        522 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\services\Provider.service.ts        | TypeScript              |        394 |          0 |        119 |        513 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\services\Recycle.service.ts         | TypeScript              |        248 |          0 |         89 |        337 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\services\Render.service.ts          | TypeScript              |        599 |          8 |        218 |        825 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\services\Window.service.ts          | TypeScript              |         42 |          0 |         11 |         53 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\storage\memory.rs                   | Rust                    |        398 |          0 |        103 |        501 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\frontend\storage\saving.rs                   | Rust                    |        179 |          0 |         46 |        225 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\index.html                                   | HTML                    |        196 |         40 |         28 |        264 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\overlay.html                                 | HTML                    |         80 |          0 |         10 |         90 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\overlay.ts                                   | TypeScript              |         58 |          0 |         23 |         81 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\bug.svg                         | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\clone.svg                       | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\close.svg                       | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\close_all.svg                   | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\close_file.svg                  | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\closed_folder.svg               | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\commit.svg                      | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\copy.svg                        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\copy_text.svg                   | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\cut.svg                         | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\delete.svg                      | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\dots.svg                        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\down.svg                        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\edit.svg                        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\error.svg                       | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\errors\folder_duplications.svg  | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\ex.svg                          | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\exit.svg                        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\folder_project.svg              | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\folders\close\backend.svg       | XML                     |          7 |          0 |          1 |          8 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\folders\close\default.svg       | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\folders\close\frontend.svg      | XML                     |          7 |          0 |          1 |          8 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\folders\close\src.svg           | XML                     |          7 |          0 |          1 |          8 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\folders\open\backend.svg        | XML                     |          7 |          0 |          1 |          8 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\folders\open\default.svg        | XML                     |          6 |          0 |          1 |          7 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\folders\open\frontend.svg       | XML                     |          7 |          0 |          1 |          8 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\folders\open\src.svg            | XML                     |          7 |          0 |          1 |          8 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\git\compare.svg                 | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\git_history.svg                 | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\git_ignore.svg                  | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\info.svg                        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\c.svg                 | XML                     |          7 |          0 |          2 |          9 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\css.svg               | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\default.svg           | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\dll.svg               | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\gitignore.svg         | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\html.svg              | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\js.svg                | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\json.svg              | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\lock.svg              | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\md.svg                | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\png.svg               | XML                     |          0 |          0 |          1 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\py.svg                | XML                     |          8 |          0 |          1 |          9 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\rs.svg                | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\svg.svg               | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\toml.svg              | XML                     |          5 |          0 |          1 |          6 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\ts.svg                | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\txt.svg               | XML                     |          7 |          0 |          1 |          8 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\languages\wasm.svg              | XML                     |          4 |          0 |          1 |          5 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\layout.svg                      | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\localhosts.svg                  | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu.svg                        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\add_folder.svg             | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\close_folder.svg           | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\copy_file.svg              | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\duplicate_workspace.svg    | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\exit.svg                   | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\explorer.svg               | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\file.svg                   | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\folder.svg                 | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\new_file.svg               | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\new_window.svg             | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\new_workspace.svg          | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\open_file.svg              | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\open_folder.svg            | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\opened_files.svg           | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\project_folder.svg         | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\save.svg                   | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\save_all.svg               | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\save_as.svg                | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\split_down.svg             | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\menu\split_right.svg            | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\message.svg                     | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\minisize.svg                    | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\new_dir.svg                     | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\new_window.svg                  | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\paste.svg                       | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\path\class.svg                  | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\path\file.svg                   | XML                     |          9 |          0 |          1 |         10 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\path\function.svg               | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\plus.svg                        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\project.svg                     | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\redo.svg                        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\refresh.svg                     | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\right_arrow.svg                 | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\scaling.svg                     | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\screens\gui.svg                 | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\screens\pc.svg                  | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\screens\phone.svg               | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\search.svg                      | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\search_folder.svg               | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\settings\html.svg               | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\settings\modify.svg             | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\settings\new_account.svg        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\settings\notification.svg       | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\settings\pen.svg                | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\settings\settings.svg           | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\start.svg                       | XML                     |          7 |          0 |          0 |          7 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\terminal.svg                    | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\terminal_ico.svg                | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\terminal_refresh.svg            | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\tools.svg                       | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\top_bug.svg                     | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\top_search.svg                  | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\undo.svg                        | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\usage.svg                       | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\users.svg                       | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\warning.svg                     | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\warning_info.svg                | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\icons\window\copy_to_window.svg       | XML                     |          1 |          0 |          0 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\languages\css.syntax.json             | JSON                    |      2,116 |          0 |          0 |      2,116 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\languages\html.syntax.json            | JSON                    |      2,643 |          0 |          0 |      2,643 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\languages\rs.syntax.json              | JSON                    |      1,300 |          0 |          0 |      1,300 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\languages\ts.syntax.json              | JSON                    |      5,752 |          0 |          0 |      5,752 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\packages\delete_warning.html          | HTML                    |         18 |          0 |          4 |         22 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\packages\error_msg.html               | HTML                    |          0 |          0 |          1 |          1 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\packages\file_error.html              | HTML                    |          4 |          0 |          0 |          4 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\packages\menu.html                    | HTML                    |         74 |          0 |         16 |         90 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\packages\more.html                    | HTML                    |         34 |          0 |          8 |         42 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\packages\notification_message.html    | HTML                    |         14 |          1 |          0 |         15 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\packages\options.html                 | HTML                    |         76 |          0 |         18 |         94 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\public\packages\saveMessage.html             | HTML                    |         18 |          0 |          4 |         22 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\ui\syntax\languages\tree-sitter-typescript.wasm | WebAssembly Text Format |     12,463 |          0 |        233 |     12,696 |
+| c:\Users\Client\Desktop\Projects\BatataIDE\src\vite-env.d.ts                                   | TypeScript              |          4 |          1 |          1 |          6 |
+| Total                                                                                          |                         |     34,778 |         89 |      3,014 |     37,881 |
++------------------------------------------------------------------------------------------------+-------------------------+------------+------------+------------+------------+

@@ -6,6 +6,9 @@
     <link rel="stylesheet" href="./css/index.css">
     <link rel="stylesheet" href="./css/syntax.css">
     <link rel="stylesheet" href="./css/ids.css">
+    <link rel="stylesheet" href="./css/packages/window.css">
+    <link rel="stylesheet" href="./css/packages/information.css">
+    <link rel="stylesheet" href="./css/packages/notification.css">
     <link rel="stylesheet" href="./css/packages/error.css">
     <link rel="stylesheet" href="./css/packages/message.css">
     <link rel="stylesheet" href="./css/packages/options.css">
@@ -51,7 +54,7 @@
       <div class="panel_base explorer_frame" id="main_explorer">
             <div class="type_options">
                 <div class="buttons no_drag selected_button">Explorer</div>
-                <div class="buttons no_drag">Properties</div>
+                <div class="buttons no_drag">Workspaces</div>
             </div>
 
             <div class="explorer_scroll" id="scroll_frame">
@@ -111,7 +114,7 @@
 
         <div class="separator"></div>
 
-        <span class="breadcrumb" class="no_drag">
+        <span class="breadcrumb no_drag">
           Test > example > functionalites >
 
           <span class="path-item" class="no_drag">
@@ -133,22 +136,91 @@
             <span class="no_drag" id="encoding">UTF-8</span>
             <span class="no_drag" id="language">TypeScript</span>
             <img class="no_drag" id="language-icon" src="./icons/languages/ts.svg">
-            <div class="no_drag" class="separator"></div>
+            <div class="no_drag separator"></div>
 
             <span class="no_drag">Ln <span id="line">1</span>, Col <span id="column" class="no_drag">0</span></span>
         </div>
       </div>
 
       <div class="panel_base code_editor">
-        <div class="files_explorer">
-            <div class="file_scroll" id="tab_scroll"><div class="file_pos" id="file_pos"></div></div>
-          <div class="actions_pos">
-            <img class="no_drag allow_click" src="./icons/copy.svg">
-            <img class="no_drag allow_click" src="./icons/top_search.svg">
-            <img class="no_drag allow_click" src="./icons/undo.svg" id="editor-undo">
-            <img class="no_drag allow_click" src="./icons/redo.svg" id="editor-redo">
+            <div class="panel_base notification_popup closing" id="notification_popup">
+                <div class="notification_header no_drag">
+                    <img src="./icons/settings/notification.svg">
+                    <div class="text">Notifications</div>
+                    <div class="icons">
+                        <img class="no_drag allow_click" src="./icons/delete.svg" id="delete">
+                        <img class="no_drag allow_click" src="./icons/settings/settings.svg" id="settings">
+                        <img class="no_drag allow_click" src="./icons/right_arrow.svg" id="close">
+                    </div>
+                </div>
+
+                <div class="notification_options no_drag" id="notification_options">
+                    <div class="btn selected_button" id="warning_button">
+                        <img src="./icons/warning.svg">
+                        <span>Warnings</span>
+                        <span class="notification_counter" id="warning_counter"></span>
+                    </div>
+                    <div class="btn" id="error_button">
+                        <img src="./icons/error.svg">
+                        <span>Error</span>
+                        <span class="notification_counter" id="error_counter"></span>
+                    </div>
+                    <div class="btn" id="info_button">
+                        <img src="./icons/info.svg">
+                        <span>Infos</span>
+                        <span class="notification_counter" id="info_counter"></span>
+                    </div>
+                </div>
+                <div class="notification_content" id="notification_container"></div>
+            </div>
+
+            <div class="outside_notification" id="outside_notification">
+                <div class="notification_content" style="overflow: hidden; background: transparent;" id="outside_notification_container"></div>
+            </div>
+
+            <div class="information_popup closing" id="information_popup">
+                <span class="title">About NeuronIDE - v0.1.3</span>
+                <img class="icon no_drag" src="./icons/logo.png">
+                <span class="name">NeuronIDE Alpha v0.1.3 ( Developer Edition )</span>
+                <span class="disc">
+                    Developer build 0.1.3v (Alpha). Built on December 11, 2026.
+                    <br>
+                    <span id="info-runtime">Runtime: Loading informations...</span>
+                    <br>
+                    Liences & CopyRight: MIT licences.
+                    <br>
+                    <span id="info-window-id">ID: Loading Informations...</span>
+                </span>
+                <div class="buttons">
+                    <div class="btn" id="copy-close">Copy & Close</div>
+                    <div class="alt" id="close">Close</div>
+                </div>
+            </div>
+
+            <div class="multi-windows" id="editor" tabindex="0">
+            </div>
         </div>
+    
+      <div class="panel_base tools_frame" id="tools_frame">
+        <div class="option_top">
+          <img class="no_drag allow_click" src="./icons/screens/gui.svg">
+          <img class="no_drag allow_click" src="./icons/layout.svg">
+          <img class="no_drag allow_click" src="./icons/message.svg">
         </div>
+        <div class="option_bottom">
+            <div class="notification_wrapper">
+                <img class="no_drag allow_click notification_counter" src="./icons/settings/notification.svg" id="notification_tool">
+                <span class="notification_number no_drag" id="notification_tool_counter">3</span>
+            </div>
+          <img class="no_drag allow_click" src="./icons/info.svg" id="information_tool">
+        </div>
+      </div>
+      <script type="module" src="./frontend/main.ts"></script>
+      </div>
+      <div class="ide_error_message"></div>
+  </body>
+</html>
+
 
         <!-- <div class="terminal">
           <div class="terminal_side_options ">
@@ -190,30 +262,3 @@
             </div>
           </div>
         </div> -->
-      <div id="editor" tabindex="0">
-        <pre id="editor-lines" aria-hidden="true"></pre>
-
-        <div id="editor-scroll">
-          <div id="editor-content"></div>
-          <div id="editor-current-line" aria-hidden="true"></div>
-          <div id="editor-caret" aria-hidden="true"></div>
-        </div>
-      </div>
-    </div>
-    
-      <div class="panel_base tools_frame">
-        <div class="option_top">
-          <img class="no_drag allow_click" src="./icons/screens/gui.svg">
-          <img class="no_drag allow_click" src="./icons/layout.svg">
-          <img class="no_drag allow_click" src="./icons/message.svg">
-        </div>
-        <div class="option_bottom">
-          <img class="no_drag allow_click" src="./icons/settings/notification.svg">
-          <img class="no_drag allow_click" src="./icons/info.svg">
-        </div>
-      </div>
-      <script type="module" src="./frontend/main.ts"></script>
-      </div>
-      <div class="ide_error_message"></div>
-  </body>
-</html>

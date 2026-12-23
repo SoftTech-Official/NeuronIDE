@@ -1,11 +1,13 @@
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { ChangePosition } from "../module/Editor.module";
 
 export type FileType =  "Unknown" | "File" | "Directory";
 export interface Package {
-    text: string,
-    endPosition: number
+    text: string;
+    endPosition: number;
     end: boolean;
+    encoding: string;
 }
 
 export type RustFileEntry = {
@@ -18,9 +20,49 @@ export interface ExplorerFsEvent {
     paths: string[];
 }
 
+export class Docuement {
+    public async NewDocuement(): Promise<number> { return await invoke<number>("new_document"); }
+    public async RemoveDocuement(documentId: number) { return await invoke("remove_document", { documentId }); }
+    
+    public async NewContext(documentId: number, contextId: number) { return await invoke("new_context", { documentId, contextId }); }
+    public async RemoveContext(documentId: number, contextId: number) { return await invoke("remove_context", { documentId, contextId }); }
+    public async HasContext(documentId: number, contextId: number): Promise<boolean> { return await invoke<boolean>("has_context", { documentId, contextId }); }
+    public async SwapContext(from: number, to: number, id: number): Promise<void> { await invoke("swap_context", { from, to, id }); }
+    public async HasOpened(contextId: number): Promise<boolean> { return await invoke<boolean>("has_opened", { contextId })}
+
+    public async InsertText(documentId: number, contextId: number, offset: number, text: string) { return await invoke("insert_text", { documentId, contextId, offset, text }); }
+    public async RemoveText(documentId: number, contextId: number, offset: number, length: number) { return await invoke("remove_text", { documentId, contextId, offset, length }); }
+    public async GetText(documentId: number, contextId: number): Promise<string> { return await invoke<string>("get_text", { documentId, contextId }); }
+
+    public async GetCharCount(documentId: number, contextId: number): Promise<number> { return await invoke<number>("char_count", { documentId, contextId }); }
+    public async GetChar(documentId: number, contextId: number, charIndex: number): Promise<string | null> { return await invoke<string | null>("get_char", { documentId, contextId, charIndex }); }
+    public async GetLineContent(documentId: number, contextId: number, lineIndex: number): Promise<string | null> { return await invoke<string | null>("get_line_content", { documentId, contextId, lineIndex }); }
+    public async GetPosition(documentId: number, contextId: number, offset: number): Promise<[number, number]> { return await invoke<[number, number]>("get_position", { documentId, contextId, charIndex: offset }); }
+    public async GetRange(documentId: number, contextId: number, start: number, end: number): Promise<string> { return await invoke<string>("get_range", { documentId, contextId, start, end }); }
+    public async GetLine(documentId: number, contextId: number, line: number): Promise<string | null> { return await invoke<string | null>("get_line", { documentId, contextId, line }); }
+    public async GetLines(documentId: number, contextId: number, start: number, end: number): Promise<string[]> { return await invoke<string[]>("get_lines", { documentId, contextId, start, end }); }
+    public async GetLineCount(documentId: number, contextId: number): Promise<number> { return await invoke<number>("line_count", { documentId, contextId }); }
+    public async LineToChar(documentId: number, contextId: number, lineIndex: number): Promise<number> { return await invoke<number>("line_to_char", { documentId, contextId, lineIndex }); }
+    public async CharToLine(documentId: number, contextId: number, charIndex: number): Promise<number> { return await invoke<number>("char_to_line", { documentId, contextId, charIndex }); }
+    public async SyncChanges(documentId: number, contextId: number, changes: ChangePosition[]): Promise<void> { return await invoke("update_changes", { documentId, contextId, changes }); }
+
+    public async ResetDocuemnt(documentId: number): Promise<void> { await invoke("reset_document", { documentId }); }
+    public async GetBufferText(documentId: number, contextId: number): Promise<string> { return await invoke<string>("get_buffer_text", { documentId, contextId }); }
+    public async GetEnCoding(documentId: number, contextId: number): Promise<string> { return await invoke<string>("get_encoding", { documentId, contextId }); }
+    public async GetLineEnding(documentId: number, contextId: number): Promise<string> { return await invoke<string>("get_line_ending", { documentId, contextId }); }
+    public async SetEncoding(contextId: number, encoding: string): Promise<void> { return await invoke("set_encoding", { contextId, encoding }); }
+}
+
+export class Directory {
+    public async NewFileId(parentId: number | null, parentPath: string | null, name: string, window: String): Promise<number> { return await invoke<number>("new_file_id", { parentId, parentPath, name, window }); }
+    public async NewFilesId(parentId: number | null, parentPath: string | null, names: string[], count: number, window: String): Promise<number[]> { return await invoke<number[]>("new_file_ids", { parentId, parentPath, names, count, window }); }
+    public async ResetDirectory(window: String): Promise<void> { return await invoke("reset_directory", { window }); }
+}
 
 export class BackendAPI {
     private watcherUnlisten?: UnlistenFn;
+    public docuement = new Docuement();
+    public directory = new Directory();
 
     public async ReadFile(path: string, lastPosition: number, load: number): Promise<Package> {
         return invoke<Package>("read_file", {

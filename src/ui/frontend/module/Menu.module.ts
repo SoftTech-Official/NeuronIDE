@@ -4,13 +4,15 @@ import { BackendAPI } from "../services/Backend.service";
 import { DomService } from "../services/Dom.service";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ProviderService } from "../services/Provider.service";
+import { FileManager } from "../services/FileManger.service";
+import { NotificationService } from "../services/Notification.service";
+import { EditorModel } from "./Editor.module";
 
 interface Recent {
     path: string,
     text: string,
     current: number,
 }
-
 
 export interface RecentElement {
     element: HTMLElement, 
@@ -22,10 +24,12 @@ export class MenuModel {
     private path: string;
     private selected_path: string;
 
+    private NotificationService: NotificationService;
     private menuRecentbtn!: RecentElement | null;
     private recentSeparator: HTMLElement | null = null;
     private menuPopup!: HTMLElement;
     private menu: HTMLElement;
+    private editor: EditorModel;
     private explorer: ExplorerModel;
     private apis: BackendAPI;
     private tab: TabModel;
@@ -38,8 +42,9 @@ export class MenuModel {
     private isMoreRecentOpen = false;
     private menuWidth = 0;
     private provider: ProviderService;
+    private fileManager: FileManager;
 
-    constructor(menu: HTMLElement, explorer: ExplorerModel, tab: TabModel, dom: DomService, path: string, provider: ProviderService) {
+    constructor(menu: HTMLElement, explorer: ExplorerModel, tab: TabModel, dom: DomService, path: string, editor: EditorModel, provider: ProviderService, fileManager: FileManager, notification: NotificationService) {
         this.path = path;
         this.selected_path = "";
         this.menu = menu;
@@ -47,6 +52,9 @@ export class MenuModel {
         this.explorer = explorer;
         this.tab = tab;
         this.provider = provider;
+        this.fileManager = fileManager;
+        this.NotificationService = notification;
+        this.editor = editor;
         this.apis = new BackendAPI();
 
         this.EventInput();
@@ -108,12 +116,12 @@ export class MenuModel {
         if (!path) return;
 
         const fileName = GetName(path);
-        if (this.tab.HasElementByPath(path)) { return; }
+        if (this.tab.HasElementByPath(this.editor.GetOpenWindowId(), path)) { return; }
 
-        const id = this.explorer.RegisterFile(fileName, path);
+        const id = await this.explorer.RegisterFile(fileName, path);
 
-        this.explorer.OpenFile(id);
-        this.tab.OpenTab(id);
+        this.fileManager.OpenFile(this.editor.GetOpenWindowId(), id);
+        this.tab.OpenTab(this.editor.GetOpenWindowId(), id);
     }
 
     public async HandleOpenFolder() {
@@ -130,12 +138,12 @@ export class MenuModel {
         if (!path) return; 
 
         const fileName = GetName(path);
-        if (this.tab.HasElementByPath(path)) { return; }
+        if (this.tab.HasElementByPath(this.editor.GetOpenWindowId(), path)) { return; }
         
-        const id = this.explorer.RegisterFile(fileName, path);
+        const id = await this.explorer.RegisterFile(fileName, path);
         
-        this.explorer.OpenFile(id);
-        this.tab.OpenTab(id);
+        this.fileManager.OpenFile(this.editor.GetOpenWindowId(), id);
+        this.tab.OpenTab(this.editor.GetOpenWindowId(), id);
     }
 
     public async HandleNewWindow() {
@@ -143,15 +151,15 @@ export class MenuModel {
     }
 
     public async HandleSave() {
-        this.explorer.SaveFile(null);
+        this.fileManager.SaveFile(this.editor.GetOpenWindowId(), null);
     }
 
     public async HandleSaveAll() {
-        for (const id of this.tab.GetOpenFileIds()) { this.explorer.SaveFile(id); }
+        this.tab.CloseAllTabs(this.editor.GetOpenWindowId(), true);
     }
 
     public async HandleSaveAs() {
-        this.explorer.SaveFile(null, true);
+        this.fileManager.SaveFile(this.editor.GetOpenWindowId(), null, true);
     }
 
     public async HandleExit(save = false) {
@@ -212,9 +220,37 @@ export class MenuModel {
             if (selection?.id === "more_recent") {
                 event.stopPropagation();
 
-                if (!this.recent) { return; }
-                if (!this.menuRecentbtn) { return; }
-                if (this.isMoreRecentOpen) {                    
+                if (!this.recent) { 
+                    this.NotificationService.NewNotification({
+                        title: "Unable to open recent",
+                        kind: "Error",
+                        message: "Unable to find the recent UI element.",
+                        ignore: true,
+                        time: new Date(),
+                        options: [{
+                            text: "Refresh Window",
+                            task: () => window.location.reload(),
+                        }],
+                    });
+                    return; 
+                }
+
+                if (!this.menuRecentbtn) {
+                    this.NotificationService.NewNotification({
+                        title: "Unable to open recent options.",
+                        kind: "Error",
+                        message: "Unable to find the recent options UI element.",
+                        ignore: true,
+                        time: new Date(),
+                        options: [{
+                            text: "Refresh Window",
+                            task: () => window.location.reload(),
+                        }],
+                    });
+                    return; 
+                }
+
+                if (this.isMoreRecentOpen) {
                     this.menuRecentbtn.lable.textContent = "More recent...";
 
                     for (const removed of this.rendered_recents.splice(3)) {
@@ -255,7 +291,11 @@ export class MenuModel {
                 }
 
                 this.selected_path = path ?? "";
-                this.recent_more = await this.provider.ShowMore_Recent(path ?? "", width, x, y);
+                const recent_more = await this.provider.ShowMore_Recent(path ?? "", width, x, y);
+
+                if (!recent_more) return;
+
+                this.recent_more = recent_more;
                 this.recent_more?.addEventListener("mousedown", async (event: MouseEvent) => {
                     event.stopPropagation();
 

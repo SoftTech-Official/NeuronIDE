@@ -1,54 +1,80 @@
-# Pre-Alpha 2.50.0-Bugfixing ChangeLog
+# Version Alpha 0.2.0 ChangeLog
 ## OverView
-Pre-Alpha 2.50.0 brings large updates, features and mainly optimizations and benchmarkes. This update mainly focus on making the IDE more stable to use before reaching the Alpha soon. Mainly focuses on performance and stablity and adding a required features.
+After 2 weeks of development and testing. Producing v0.2.0-alpha coming with many bug fixes and new features with a better way of handling using notifications. New services and a lot more stability.
 
-The optimizations improves the explorer and editor performance mainly on a older devices. Fixing many of memory related usage. Fixing many bugs found during the developement to stablize the IDE. Mainly focusing on the explorer. New features has been added such as File/Explorer undo/redo and tab scrolling, In the coming updates this will work with closing and reopening the IDE and supporting file saving.
 
-This update is semi-unstable with many new changes in the core system. Coming 2.50.5 will fix any bug if found. Incase. Of a found bug in the update. Please, consern report it to [issues](https://github.com/mrbatataprog/NeuronIDE/issues).
+This update is heavily tested and has fixed many bugs that have been found in the older versions while adding many new features such as Notifications and Multi window support. Many new services and cleaner source code. And extended plugin support and more optimizations in the upcoming updates.
 
-- Thanks for: [MrWhiteBread](https://github.com/MrWhiteBread) for construbting and testing the IDE. Discovering unknow bugs and sudjecting new implementions to improve the user experience.
+
+This update is the most stable but may have bugs, including to many new features and changes has been included. In case of any issues, please report them to [GitHub issues](https://github.com/mrbatataprog/NeuronIDE/issues). All issues will be fixed and submitted in the coming update.
+
+
+> Format versioning has been updated.
+
 
 ## Implementions
-Pre-Alpha 2.50.0 include many new features and changes to the IDE. Updating the source code with more readiable ways.
+### File Saving & Closing
+More complete file management, including saving states and improved control over opened files. With features such as:
 
-- **Editor/Explorer Undo & Redo**: Added undo/redo functionalities for both the editor and the file explorer. Allowing users to easily reverse or restore the last changes. Editor have dedicated buttons alongside of shortcuts for both file explorer and editor. This uses rust for 2x-3x more effeicent with memory.
-- **Movable Window**: Previously, Window was only resizable only. This has been changed. Now, they can now also be moved by dragging adding window moving too. their title bars, providing greater flexibility when arranging the workspace.
-- **Tab scrolling**: Tab Previously, Had many behavoir issues with not including any overflowing. This has been fixed with adding tab scrolling.
-- **Hovering animations for icons**: Icons now have hovering animation. Previously, It was solid at the current color. Coming features to all disabled buttons.
-- **Deletion/Explorer Supporting**: Deleting prevosuily was perment and unreversable this has been fixed. For all supported Operating-systems. Opening explorer now works for all supported operating-systems not only windows. Using Rust's [trash](https://docs.rs/trash/latest/trash/) library.
 
-> **Warning:** MacOS is not supported with restoring files/folders. Currently it only support deleting to the recycling bin.
+- **Automatic Save State Detection**: Automatic detection for any modified files. The state gets automatically updated when modifying the file. Saving or discarding the changes will automatically update the state too. **State** and **File Content** is sharde between all opened editor windows inside the current **Application Window**.
+- **Saving methods & Options**: Saving a file can be done using a button or a shortcut. Pressing the 'dot' button on the opened tab will show saving options for 'Cancelling automatically`, `Discarding`, or `Saving` and automatically close the file. Shortcuts such as `Ctrl + S` will automatically save the file to the disk without closing it
+- **File Closing**: Closing a file can be done via the 'x' dot when the file is unmodified. Or using Ctrl + F4 will automatically close if the file is currently unmodified, and automatically shows a popup for the `Saving Options` before closing.
 
-### Source-Code implementions
-Source-code had full cleanup for the files/folders and raws making the IDE more easier to explorer and understand it's code. Cutting all elements into 3 masure parts: 
 
-- **Module File**: Includes a specifc model source-code for things such as explorer inside [Explorer.module.ts](../src/ui/frontend/module/Explorer.module.ts.ts) or including Editor Module [Editor.module.ts](../src/ui/frontend/module/Explorer.module.ts.ts) and many other Modules.
+> **Info:** Modified files that are not inside the first opened window will not be saved. Automatically closing only.
+---
+### Tab Improvements
+Tab options for a single file or all opened files. With things such as:
 
-- **Service File**: Including many services required for many modules to use or to communicate via the backend or the browser's UI e.g some examples [Backend.service.ts](../src/ui/frontend/services/Backend.service.ts) | [Render.service.ts](../src/ui/frontend/services/Render.service.ts) . Including many APIs.
-- **Component File ( Package )**: Include the code of a specifc package such as file-options via [Options.component.ts](../src/ui/frontend/packages/Options.component.ts).
 
-Including the [storage](../src/ui/frontend/storage) folder. Has all code is made for rust for managing things like memory and WASM files.
+- **Improved tab management**: Adding tab options for a specific file such as: Copying file path, Copying file into a new window, etc. With extending more options to the entire tab files with the `Extra Dots` on the side.
+- **File Movement**: Allowing file movement inside the tab. Between **Editor Windows** or **Application Windows** with their unmodified content. Allowing file reordering on each side of the tab.
+- **Explorer Synchronization**: Allowing the explorer to automatically mark out the currently opened file in the editor. Automatically changes when changing the focused window.
+---
+### Window Integration
+Many improvements over editors and windows. Including new features like:
 
-## Bug fixes
-Pre-Alpha 2.50.0 fixes many bugs has been found during the developement and reviews. To stablize the IDE and the user experience. Bugs mainly focus on both explorer and editor. There might be bugs has not been discovered in the testing for the new update. All bugs has been reported or found will be fixed in 2.50.5.
 
-- **Hovering while scrolling**: Prevousily, Scrollingg may make many files get automatically hovered causing weird looking behavoir.
-- **ParentID bug**: Prevousily, Finding the parentID via the path was completely unsynced and can cause many weird and undeifined bugs/behavoirs. This bug has final been fixed and many other issues related to it.
-- **File/Folder naming**: Naming or renaming a file with a name that contains many dots e.g 'example.example.example..' may cause it to not be created. This bug has been found and fixed and including more stable file/folder operations.
-- **Sideline wrong position**: Opening an empty file may cause the sideline to go over the line by 5 pixels. This bug prevoucily was related to math issue in the code.
-- **Typing in empty file**: Typing in a empty file may cause a **Uncaught Invalid character range** Bug randomly. And many other bugs has been fixed with the editor with handling empty files.
-- **Selecting icons/names**: This bug made all icons/names can be mistakely selected. This bug has been fixed.
+- ** Integrated Editor Windows**: Allow opening integrated windows as editors for any file. From the file options in the tab or by dragging the file outside of the **Application Window**.
+- ** Splitting Editors**: Adding features to split editors and allowing resizing and moving files between them. Splitting windows can be done via the `Extra Dot` on each window. Allowing splitting down or right.
+- **Files Synchronization**: Opening the same files in different windows. Allow them to automatically get the same changes. This feature is still not fully stable and needs more optimizations to keep the performance stable.
+---
+### Application Systems
+Adding new systems for error handling and much more. Like:
+- **Notifications**: Adding full support for notifications. Viewing, Errors, and even Information. Including a separate tab to view all notification history and a button to allow clearing all notifications. Plugins will be able to add notifications using a fully separate service `NotificationService`.
+- **Information Tab**: Adding a separate tab for information about the currently opened window. Including things such as:
+    - Current installed version of the application.
+    - OS and runtime version of **Tauri**
+    - Currently opened window UUID.                                                                                            
+    - Application licences and copyrights
+### Editor & File Management
+Add new features related to the editor and bottom bar. Such as:
+- ** Language Support**: Supporting many new languages with a new highlighting system. This will include LSP support via the coming plugin support.
+- **File Informations**: Automatically viewing file encode e.g UTF-8/etc. With file endings with CRLF or LF. Including file extension name and icon and much more.
 
-### Optimizations
-Pre-Alpha 2.50.0 include many new heavy opitmizations for both editor and explorer. With benchmark comparing to the prevouse update the Pre-Alpha 2.25.0.
 
-- **Explorer Recycling**: A large optimization that had the full team working on it for days to implement it in most effeicent way. Which is the recycling-system for the explorer. This allow the explorer to automatically recycle the old DOM elements instead of creating new onces. Boosting the performance and fixing a big memory usuage issue.
-- **Explorer Rerender Optimization**: Explorer automatically does not render any element that is not modified. This including opening an empty folder does not cause any type of rerendering. Operation automatically be ignored
-- **Editor Line Recreation**: Editor prevousily had to reremake the whole line on each keystrock. Was noticable with tall lines and on benchmarks. Improving typing performance with typing mostly in taller lines. 
-- **Editor - RenderCursor**: Rendering the cursor and modfiying it's positing each keystrock may slow down the typing performance upto 2 times. By doing many expencive operations and having unoptimized code. 
-- **Editor Sidelines Lag**: Sidelines may lag on a older devices and CPUs. This is so much noticable and not fully have been optimized. More optimizations to fix any lag coming soon in the next updates.
+## Bug Fixes
+### Editor Functionality
+Many bugs have been found related to file management. Including:
+- **Undo/Redo Functionality**: Fixed an issue where undoing or redoing changes would some times get to fail apply the change to the current opened file.
+- **Changing Directories**: Fixed an issue where changing directories by opening a new folder or via recent, etc. Doesn't reset the editor.
+- **Highlight Instability **: Many highlighting instabilities have been fixed, usually when switching between files. Highlighting is still semi-stable; any bug has been reported/found. Would be fixed in the next updates.
+- **
+---
+### Explorer Functionality
+- **File WatchDog**: Fixed an issue where file watchdog doesn't detect any modifications in the directory. Instead, causing an error.
+- ** Multi-file selection **: Fixed an issue where selecting multi folders/files in the explorer and then right-clicking on another file causes a full unselection to all folders/files has been previously selected.
+- **Scrolling Behavior **: Fixed a critical issue with scrolling. Scrolling down in large directories and opening a directory. May cause the scroll to go up on its own with unexplained behavior.
+
 
 ## Notes
-In case of any found bugs. Please sumbit a report in [github issues](https://github.com/mrbatataprog/NeuronIDE/issues). Construbuting with the project via the main IDE [github repo](https://github.com/mrbatataprog/NeuronIDE).
+In case of any bugs found. Please submit a report in [GitHub issues](https://github.com/mrbatataprog/NeuronIDE/issues). Contributing to the project via the main IDE [GitHub repo](https://github.com/mrbatataprog/NeuronIDE).
 
-|| Version: Pre-Alpha 2.50.0 Release date: 11/7/2026
+
+
+
+|| Version: v0.2.0-alpha Release date: 11/23/2026
+
+
+

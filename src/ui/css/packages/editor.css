@@ -1,0 +1,51 @@
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+.app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.code_editor {
+    grid-column: 1;
+    grid-row: 1;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 30px minmax(0, 1fr);
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    padding: 0;
+    gap: 0;
+
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+
+    border: none;
+}
+
+.tools_frame,
+.explorer_frame,
+.option_frame,
+.top_options {
+    display: none;
+}
